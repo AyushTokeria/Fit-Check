@@ -48,7 +48,7 @@ xcodebuild -project "Fit Check.xcodeproj" -scheme "Fit Check" \
 
 - SwiftUI only — conform views to `View`, build UI in `body`. No UIKit unless a SwiftUI gap requires it.
 - Use Swift concurrency (`async`/`await`, actors) for asynchronous work. Do not use Combine.
-- The project uses Swift 5 language mode with approachable concurrency defaults: `MainActor` is the default actor isolation, so UI-facing types are main-actor-isolated by default — only opt out (`nonisolated`) when a type genuinely needs to run off the main actor.
+- The project uses Swift 5 language mode with approachable concurrency defaults: code is `MainActor`-isolated by default, so UI-facing types are main-actor-isolated unless stated otherwise. Mark non-UI work (networking, parsing, heavy computation) `nonisolated`, and use `@concurrent` on async functions that must run off the main actor. Never put slow work on the main thread.
 - Naming: `PascalCase` for types, `camelCase` for properties/methods.
 - `@State private var` for local SwiftUI state; `let` for constants; avoid force unwraps.
 - 4-space indentation.
