@@ -5,7 +5,7 @@ import SwiftUI
 struct Fit_CheckApp: App {
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            AppRootView()
         }
         .modelContainer(AppSchema.makeContainer())
     }

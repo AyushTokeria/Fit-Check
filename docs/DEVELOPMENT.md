@@ -23,6 +23,9 @@ This file records what has actually been built: how the code is organised, what 
 | File | Purpose |
 |---|---|
 | `Fit_CheckApp.swift` | `@main` entry point. Shows `RootTabView` and attaches the on-disk SwiftData container from `AppSchema.makeContainer()`. |
+| `AppRootView.swift` | First-launch gating. Queries `BodyProfile`: with none it shows `OnboardingView`, otherwise `RootTabView`. Has "First launch" and "Returning user" Previews. |
+| `Onboarding/OnboardingStep.swift` | Pure, `nonisolated` ordering of the onboarding steps (welcome, region, body type, measurements, face photo, avatar preview) with `next`, `previous`, `isFirst`, `isLast` and `isSkippable` (only the face photo). |
+| `Onboarding/OnboardingView.swift` | **Placeholder** flow: a progress bar, the step title and Back/Skip/Next buttons. Finishing inserts `BodyProfile.sample()` so the gating can be seen working. The real screens replace it one step at a time. |
 | `RootTabView.swift` | Root `TabView` with three tabs: Wardrobe, Outfits and Profile. Each tab has its own `NavigationStack`, so navigation history is kept per tab. |
 | `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. |
 | `Models/ProfileTypes.swift` | Small enums used by the profile: `Region` (UK/US, with `defaultUnits`), `BodyType` (masc/fem), `FitPreference` (slim/regular/relaxed) and `MeasurementUnits` (metric/imperial). |
@@ -38,6 +41,7 @@ This file records what has actually been built: how the code is organised, what 
 
 | File | What it covers |
 |---|---|
+| `OnboardingStepTests.swift` | Flow starts at welcome and ends at avatar preview, previous/next edges, next and previous are inverses, walking forward visits every step once, only the face photo is skippable. |
 | `BraSizeTests.swift` | UK to US and US to UK cup conversion, round trip for every cup, same-system no-op, band unchanged, invalid sizes rejected, label, and `braSize` persisting on a profile. |
 | `MeasurementTests.swift` | Range sanity, inclusive bounds, rejection of zero, negative, huge and NaN values, cm/inch conversion in both directions, round trip, and display values per unit system. |
 | `BodyProfileTests.swift` | Units default from region, an explicit units choice overrides the default, and a profile survives a save and fetch round trip. |
@@ -80,7 +84,8 @@ This file records what has actually been built: how the code is organised, what 
 - Added the profile enums and the `BodyProfile` model, registered in `AppSchema`. Tests pass.
 - Added `MeasurementKind` (valid ranges, validation) and `LengthConversion` (cm and inches). Tests pass. Ranges are deliberately wide so children (from about 70 cm tall) and larger adults are accepted; they only reject obviously impossible input.
 - Added `BraSize` with the UK/US cup table and the optional `braSize` on `BodyProfile`. Tests pass.
-- Still to do: the onboarding screens, the profile editor, and first-launch gating.
+- Added first-launch gating (`AppRootView`) and a placeholder onboarding flow with tested step ordering. Finishing the placeholder saves a sample profile, which is temporary.
+- Still to do: the real onboarding screens, the profile editor, and first-launch gating.
 
 ### M0: Foundation (2026-10-06)
 - Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.
