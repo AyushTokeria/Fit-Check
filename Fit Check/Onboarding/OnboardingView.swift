@@ -4,6 +4,7 @@ import SwiftUI
 struct OnboardingView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var step = OnboardingStep.welcome
+    @State private var draft = OnboardingDraft()
 
     var body: some View {
         NavigationStack {
@@ -12,10 +13,8 @@ struct OnboardingView: View {
                     value: Double(step.rawValue + 1),
                     total: Double(OnboardingStep.allCases.count)
                 )
-                Spacer()
-                Text(step.title)
-                    .font(.largeTitle.bold())
-                Spacer()
+                content
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                 HStack {
                     if let previous = step.previous {
                         Button("Back") { step = previous }
@@ -28,6 +27,7 @@ struct OnboardingView: View {
                     Spacer()
                     Button(step.isLast ? "Finish" : "Next", action: advance)
                         .buttonStyle(.borderedProminent)
+                        .disabled(!draft.canAdvance(from: step))
                 }
             }
             .padding()
@@ -35,12 +35,27 @@ struct OnboardingView: View {
         }
     }
 
+    @ViewBuilder
+    private var content: some View {
+        switch step {
+        case .region:
+            RegionStepView(draft: draft)
+        case .bodyType:
+            BodyTypeStepView(draft: draft)
+        case .welcome, .measurements, .facePhoto, .avatarPreview:
+            Text(step.title)
+                .font(.largeTitle.bold())
+        }
+    }
+
     private func advance() {
         if let next = step.next {
             step = next
         } else {
-            // Placeholder until the real steps collect and save the user's own profile.
-            modelContext.insert(BodyProfile.sample())
+            // Placeholder: measurements aren't collected yet, so they come from the sample profile.
+            modelContext.insert(
+                BodyProfile.sample(bodyType: draft.bodyType ?? .masc, region: draft.region ?? .uk)
+            )
         }
     }
 }

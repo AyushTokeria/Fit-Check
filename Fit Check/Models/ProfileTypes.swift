@@ -4,6 +4,13 @@ enum Region: String, Codable, CaseIterable, Identifiable {
 
     var id: Self { self }
 
+    var displayName: String {
+        switch self {
+        case .uk: "United Kingdom"
+        case .us: "United States"
+        }
+    }
+
     var defaultUnits: MeasurementUnits {
         switch self {
         case .uk: .metric
@@ -17,6 +24,13 @@ enum BodyType: String, Codable, CaseIterable, Identifiable {
     case fem
 
     var id: Self { self }
+
+    var displayName: String {
+        switch self {
+        case .masc: "Masculine"
+        case .fem: "Feminine"
+        }
+    }
 }
 
 enum FitPreference: String, Codable, CaseIterable, Identifiable {
