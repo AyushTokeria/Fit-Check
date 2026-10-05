@@ -26,6 +26,7 @@ This file records what has actually been built: how the code is organised, what 
 | `RootTabView.swift` | Root `TabView` with three tabs: Wardrobe, Outfits and Profile. Each tab has its own `NavigationStack`, so navigation history is kept per tab. |
 | `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. |
 | `Models/ProfileTypes.swift` | Small enums used by the profile: `Region` (UK/US, with `defaultUnits`), `BodyType` (masc/fem), `FitPreference` (slim/regular/relaxed) and `MeasurementUnits` (metric/imperial). |
+| `Models/Measurement.swift` | Pure, `nonisolated` helpers. `MeasurementKind` lists the eight body measurements with their plausible range in cm and an `isValid(cm:)` check. `LengthConversion` converts between cm and inches and between stored cm and a display value in the user's units. |
 | `Models/BodyProfile.swift` | The SwiftData model for the user's body: region, body type, units, fit preference, optional face photo ID and eight measurements, all stored in cm. Units default from the region unless set explicitly. Has a `sample(...)` helper for Previews and tests. |
 | `Wardrobe/WardrobeView.swift` | Placeholder empty state. It becomes the garment grid in M2. |
 | `Outfits/OutfitsView.swift` | Placeholder empty state. It becomes the saved-outfits list in M7. |
@@ -36,6 +37,7 @@ This file records what has actually been built: how the code is organised, what 
 
 | File | What it covers |
 |---|---|
+| `MeasurementTests.swift` | Range sanity, inclusive bounds, rejection of zero, negative, huge and NaN values, cm/inch conversion in both directions, round trip, and display values per unit system. |
 | `BodyProfileTests.swift` | Units default from region, an explicit units choice overrides the default, and a profile survives a save and fetch round trip. |
 | `AppSchemaTests.swift` | An in-memory container can be created and saved. The container's schema has exactly as many entities as `AppSchema.models`, which catches a model being left out of the registry. |
 
@@ -71,7 +73,8 @@ This file records what has actually been built: how the code is organised, what 
 
 ### M1: Body profile + onboarding (in progress)
 - Added the profile enums and the `BodyProfile` model, registered in `AppSchema`. Tests pass.
-- Still to do: bra size, measurement validation and unit conversion, the onboarding screens, the profile editor, and first-launch gating.
+- Added `MeasurementKind` (valid ranges, validation) and `LengthConversion` (cm and inches). Tests pass. Ranges are first guesses and can be tuned.
+- Still to do: bra size, the onboarding screens, the profile editor, and first-launch gating.
 
 ### M0: Foundation (2026-10-06)
 - Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.
