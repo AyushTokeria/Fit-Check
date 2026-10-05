@@ -27,7 +27,8 @@ This file records what has actually been built: how the code is organised, what 
 | `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. |
 | `Models/ProfileTypes.swift` | Small enums used by the profile: `Region` (UK/US, with `defaultUnits`), `BodyType` (masc/fem), `FitPreference` (slim/regular/relaxed) and `MeasurementUnits` (metric/imperial). |
 | `Models/Measurement.swift` | Pure, `nonisolated` helpers. `MeasurementKind` lists the eight body measurements with their plausible range in cm and an `isValid(cm:)` check. `LengthConversion` converts between cm and inches and between stored cm and a display value in the user's units. |
-| `Models/BodyProfile.swift` | The SwiftData model for the user's body: region, body type, units, fit preference, optional face photo ID and eight measurements, all stored in cm. Units default from the region unless set explicitly. Has a `sample(...)` helper for Previews and tests. |
+| `Models/BraSize.swift` | `BraSystem` (UK/US) and `BraSize` (band, cup, system, stored as the user entered it). Cup letters convert through an explicit lookup table, never string math. `converted(to:)` returns nil for an invalid size. Valid bands are 28-48. |
+| `Models/BodyProfile.swift` | The SwiftData model for the user's body: region, body type, units, fit preference, optional face photo ID and eight measurements, all stored in cm. Units default from the region unless set explicitly. Also holds an optional `braSize` (intended for fem profiles). Has a `sample(...)` helper for Previews and tests. |
 | `Wardrobe/WardrobeView.swift` | Placeholder empty state. It becomes the garment grid in M2. |
 | `Outfits/OutfitsView.swift` | Placeholder empty state. It becomes the saved-outfits list in M7. |
 | `Profile/ProfileView.swift` | Placeholder empty state. It becomes the profile editor in M1. |
@@ -37,6 +38,7 @@ This file records what has actually been built: how the code is organised, what 
 
 | File | What it covers |
 |---|---|
+| `BraSizeTests.swift` | UK to US and US to UK cup conversion, round trip for every cup, same-system no-op, band unchanged, invalid sizes rejected, label, and `braSize` persisting on a profile. |
 | `MeasurementTests.swift` | Range sanity, inclusive bounds, rejection of zero, negative, huge and NaN values, cm/inch conversion in both directions, round trip, and display values per unit system. |
 | `BodyProfileTests.swift` | Units default from region, an explicit units choice overrides the default, and a profile survives a save and fetch round trip. |
 | `AppSchemaTests.swift` | An in-memory container can be created and saved. The container's schema has exactly as many entities as `AppSchema.models`, which catches a model being left out of the registry. |
@@ -67,6 +69,8 @@ This file records what has actually been built: how the code is organised, what 
 
 ## Gotchas
 
+- **Bra cup table:** the UK/US mapping follows the common chart (UK E = US DDD, UK F = US G, UK FF = US H, UK G = US I, UK GG = US J, UK H = US K). PLAN.md's example said UK FF is roughly US G, which is one step off most charts. Charts vary by brand, so check the table against a source you trust before launch. The table is a single array in `BraSize.swift`.
+
 - **Test target isolation:** `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` applies only to the app target. Test suites that touch main-actor APIs (such as `ModelContainer.mainContext` or anything in the app module) must be marked `@MainActor`. Without it, the build fails with "main actor-isolated property … can not be referenced from a nonisolated context".
 - **Synchronized folders:** both targets use Xcode's file-system-synchronized groups, so any file or subfolder added under `Fit Check/` or `Fit CheckTests/` is compiled automatically. Never hand-edit `project.pbxproj` to add files.
 
@@ -75,7 +79,8 @@ This file records what has actually been built: how the code is organised, what 
 ### M1: Body profile + onboarding (in progress)
 - Added the profile enums and the `BodyProfile` model, registered in `AppSchema`. Tests pass.
 - Added `MeasurementKind` (valid ranges, validation) and `LengthConversion` (cm and inches). Tests pass. Ranges are deliberately wide so children (from about 70 cm tall) and larger adults are accepted; they only reject obviously impossible input.
-- Still to do: bra size, the onboarding screens, the profile editor, and first-launch gating.
+- Added `BraSize` with the UK/US cup table and the optional `braSize` on `BodyProfile`. Tests pass.
+- Still to do: the onboarding screens, the profile editor, and first-launch gating.
 
 ### M0: Foundation (2026-10-06)
 - Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.

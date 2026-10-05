@@ -12,6 +12,7 @@ final class BodyProfile {
     var preferredUnits: MeasurementUnits
     var fitPreference: FitPreference
     var facePhotoID: UUID?
+    var braSize: BraSize?
 
     var heightCm: Double
     var shouldersCm: Double
@@ -28,6 +29,7 @@ final class BodyProfile {
         preferredUnits: MeasurementUnits? = nil,
         fitPreference: FitPreference = .regular,
         facePhotoID: UUID? = nil,
+        braSize: BraSize? = nil,
         heightCm: Double,
         shouldersCm: Double,
         chestCm: Double,
@@ -46,6 +48,7 @@ final class BodyProfile {
         self.preferredUnits = preferredUnits ?? region.defaultUnits
         self.fitPreference = fitPreference
         self.facePhotoID = facePhotoID
+        self.braSize = braSize
         self.heightCm = heightCm
         self.shouldersCm = shouldersCm
         self.chestCm = chestCm
@@ -62,6 +65,7 @@ extension BodyProfile {
         BodyProfile(
             region: region,
             bodyType: bodyType,
+            braSize: bodyType == .fem ? BraSize(band: 34, cup: "C", system: region == .us ? .us : .uk) : nil,
             heightCm: 178,
             shouldersCm: 46,
             chestCm: 98,
