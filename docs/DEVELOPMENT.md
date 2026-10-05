@@ -1,0 +1,75 @@
+# Fit Check: Development Log
+
+This file records what has actually been built: how the code is organised, what each piece does, the decisions made along the way, and anything surprising. [PLAN.md](PLAN.md) describes what we intend to build; this file describes what exists. Update it at the end of every milestone.
+
+## Status
+
+| Milestone | Status | Date |
+|---|---|---|
+| M0 Foundation | Done | 2026-10-06 |
+| M1 Body profile + onboarding | Not started | |
+| M2 Wardrobe core | Not started | |
+| M3 Filters + colour | Not started | |
+| M4 Background removal | Not started | |
+| M5 Catalogue matching | Not started | |
+| M6 2D avatar | Not started | |
+| M7 Outfit builder | Not started | |
+| M8 v1 launch readiness | Not started | |
+
+## Codebase map
+
+### App target (`Fit Check/`)
+
+| File | Purpose |
+|---|---|
+| `Fit_CheckApp.swift` | `@main` entry point. Shows `RootTabView` and attaches the on-disk SwiftData container from `AppSchema.makeContainer()`. |
+| `RootTabView.swift` | Root `TabView` with three tabs: Wardrobe, Outfits and Profile. Each tab has its own `NavigationStack`, so navigation history is kept per tab. |
+| `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. |
+| `Wardrobe/WardrobeView.swift` | Placeholder empty state. It becomes the garment grid in M2. |
+| `Outfits/OutfitsView.swift` | Placeholder empty state. It becomes the saved-outfits list in M7. |
+| `Profile/ProfileView.swift` | Placeholder empty state. It becomes the profile editor in M1. |
+| `Shared/SampleData.swift` | A `PreviewModifier` that gives every Preview a shared in-memory container, used as `#Preview(traits: .sampleData)`. Preview data gets seeded here once models exist. |
+
+### Test target (`Fit CheckTests/`)
+
+| File | What it covers |
+|---|---|
+| `AppSchemaTests.swift` | An in-memory container can be created and saved. The container's schema has exactly as many entities as `AppSchema.models`, which catches a model being left out of the registry. |
+
+### Docs
+
+| File | Purpose |
+|---|---|
+| `docs/PLAN.md` | Product scope, data model, architecture and milestone plan. |
+| `docs/DEVELOPMENT.md` | This file. |
+| `CLAUDE.md` | Build and test commands, plus coding and architecture conventions for Claude Code. |
+| `README.md` | Short project description and setup steps. |
+
+## How things fit together
+
+- **Persistence:** the app has one `ModelContainer`, created at app launch and injected into the SwiftUI environment with `.modelContainer(...)`. Views read and write through `@Query` and `@Environment(\.modelContext)`. To add a model, create the `@Model` in `Models/` and append it to `AppSchema.models`.
+- **Previews:** wrap any view in `#Preview(traits: .sampleData)`. The container is in-memory and shared across Previews, so they never touch real data.
+- **Concurrency:** the app target defaults to `MainActor` isolation, but the test target does **not**. See the gotchas below.
+
+## Decisions
+
+| Date | Decision | Why |
+|---|---|---|
+| 2026-10-06 | Create feature folders only when they get their first file. | Git doesn't track empty folders. The full planned list is in PLAN.md. |
+| 2026-10-06 | Create the SwiftData container in M0 with an empty schema. | It lets every later milestone just register its models. An empty `Schema` works without problems (verified by tests). |
+| 2026-10-06 | Removed the template `ContentView.swift` and `Fit_CheckTests.swift`. | They were replaced by `RootTabView` and `AppSchemaTests`. |
+
+## Gotchas
+
+- **Test target isolation:** `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` applies only to the app target. Test suites that touch main-actor APIs (such as `ModelContainer.mainContext` or anything in the app module) must be marked `@MainActor`. Without it, the build fails with "main actor-isolated property … can not be referenced from a nonisolated context".
+- **Synchronized folders:** both targets use Xcode's file-system-synchronized groups, so any file or subfolder added under `Fit Check/` or `Fit CheckTests/` is compiled automatically. Never hand-edit `project.pbxproj` to add files.
+
+## Milestone log
+
+### M0: Foundation (2026-10-06)
+- Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.
+- Added `AppSchema` (model registry and container factory) and wired the container into the app.
+- Replaced the template view with a three-tab shell (Wardrobe, Outfits, Profile), each tab showing a placeholder empty state.
+- Added the `SampleData` preview modifier and the `.sampleData` preview trait.
+- Tests: `AppSchemaTests` (2 tests) pass. Build passes.
+- Simulator check: the app launches to the Wardrobe tab with all three tabs visible on iPhone 18 Pro (iOS 27).

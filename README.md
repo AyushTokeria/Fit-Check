@@ -1,6 +1,6 @@
 # Fit Check
 
-<!-- TODO: one or two sentences describing what this app does. -->
+Fit Check turns your real wardrobe into outfits worn by an avatar built from your own measurements. See [docs/PLAN.md](docs/PLAN.md) for the product and build plan.
 
 ## Requirements
 

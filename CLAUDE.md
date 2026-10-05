@@ -2,20 +2,28 @@
 
 ## Purpose
 
-<!-- TODO: fill in — what is Fit Check? Who is it for? What problem does it solve? -->
+Fit Check is an iOS app that turns a user's real wardrobe into outfits worn by a body-accurate avatar built from their measurements. v1 (wardrobe, 2D avatar, outfit builder) is fully on-device and launches in the UK and US. A shopping layer that knows the user's size comes later.
+
+The product scope, data model, architecture and milestone build order live in [docs/PLAN.md](docs/PLAN.md). Read it before starting a milestone.
+
+[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) records what has actually been built: the codebase map, decisions, gotchas and a per-milestone log. **Claude must update it as part of every change** (new files go in the codebase map, decisions and surprises in their sections, and a milestone log entry when a milestone is finished) before considering a task finished.
 
 ## Project structure
 
 ```
-Fit Check/                     # App target source (folder-referenced — new files here are
-  Assets.xcassets/             # picked up by Xcode automatically, no project.pbxproj edits needed)
-  ContentView.swift
-  Fit_CheckApp.swift           # @main App entry point
+Fit Check/                     # App target source (folder-referenced — new files and subfolders
+  Assets.xcassets/             # are picked up by Xcode automatically, no project.pbxproj edits needed)
+  Fit_CheckApp.swift           # @main App entry point, attaches the ModelContainer
+  RootTabView.swift            # Tab shell: Wardrobe | Outfits | Profile
+  Models/                      # SwiftData @Models + AppSchema (model registry, container factory)
+  Wardrobe/  Outfits/  Profile/  # Feature folders (more appear per milestone, see docs/PLAN.md)
+  Shared/                      # Cross-feature views and helpers, incl. SampleData preview modifier
 Fit CheckTests/                # Unit test target (Swift Testing), hosted in the app
-  Fit_CheckTests.swift
 Fit Check.xcodeproj/
   project.pbxproj
   xcshareddata/xcschemes/Fit Check.xcscheme   # shared scheme, committed to git
+docs/PLAN.md                   # Product and build plan (what we intend to build)
+docs/DEVELOPMENT.md            # Development log (what has been built, decisions, gotchas)
 README.md
 CLAUDE.md
 ```
@@ -54,3 +62,13 @@ xcodebuild -project "Fit Check.xcodeproj" -scheme "Fit Check" \
 - 4-space indentation.
 - Default to no comments; add one only when the *why* isn't obvious from the code itself.
 - Unit tests use Swift Testing (`import Testing`, `@Test`, `#expect`), not XCTest.
+
+## Architecture conventions
+
+- Code is organised by feature folder (`Wardrobe/`, `Outfits/`, `Profile/`, …). Only create a folder when it gets its first file.
+- SwiftData `@Model` types live in `Models/` and must be added to `AppSchema.models`, or they won't be in the store.
+- Services (catalogue, image store, background removal, …) are protocols injected through `Environment`, with mock implementations for tests and Previews.
+- Every view has a `#Preview(traits: .sampleData)`, which provides an in-memory container. Seed preview data in `Shared/SampleData.swift`.
+- Tests that touch persistence use `AppSchema.makeContainer(inMemory: true)`.
+- The test target is **not** MainActor-by-default. Mark test suites `@MainActor` when they touch main-actor APIs.
+- Store measurements in centimetres and convert only for display. Store every garment or bra size together with its size system (UK/US/EU).
