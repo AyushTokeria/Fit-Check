@@ -1,3 +1,5 @@
+import Foundation
+
 nonisolated enum MeasurementKind: String, CaseIterable, Identifiable {
     case height
     case shoulders
@@ -23,9 +25,44 @@ nonisolated enum MeasurementKind: String, CaseIterable, Identifiable {
         }
     }
 
+    var displayName: String {
+        switch self {
+        case .height: "Height"
+        case .shoulders: "Shoulders"
+        case .chest: "Chest"
+        case .waist: "Waist"
+        case .hips: "Hips"
+        case .torsoLength: "Torso length"
+        case .inseam: "Inseam"
+        case .thigh: "Thigh"
+        }
+    }
+
     func isValid(cm: Double) -> Bool {
         validRangeCm.contains(cm)
     }
+
+    func displayRange(units: MeasurementUnits) -> ClosedRange<Double> {
+        let lower = LengthConversion.displayValue(cm: validRangeCm.lowerBound, units: units)
+        let upper = LengthConversion.displayValue(cm: validRangeCm.upperBound, units: units)
+        return lower.rounded(.up)...upper.rounded(.down)
+    }
+
+    func parse(_ text: String, units: MeasurementUnits) -> Result<Double, MeasurementInputError> {
+        let trimmed = text.trimmingCharacters(in: .whitespaces)
+        if trimmed.isEmpty { return .failure(.empty) }
+        guard let value = Double(trimmed.replacingOccurrences(of: ",", with: ".")), value.isFinite else {
+            return .failure(.notANumber)
+        }
+        let cm = LengthConversion.cm(fromDisplayValue: value, units: units)
+        return isValid(cm: cm) ? .success(cm) : .failure(.outOfRange)
+    }
+}
+
+nonisolated enum MeasurementInputError: Error {
+    case empty
+    case notANumber
+    case outOfRange
 }
 
 nonisolated enum LengthConversion {

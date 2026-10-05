@@ -39,6 +39,14 @@ enum FitPreference: String, Codable, CaseIterable, Identifiable {
     case relaxed
 
     var id: Self { self }
+
+    var displayName: String {
+        switch self {
+        case .slim: "Slim"
+        case .regular: "Regular"
+        case .relaxed: "Relaxed"
+        }
+    }
 }
 
 enum MeasurementUnits: String, Codable, CaseIterable, Identifiable {
@@ -46,4 +54,18 @@ enum MeasurementUnits: String, Codable, CaseIterable, Identifiable {
     case imperial
 
     var id: Self { self }
+
+    var displayName: String {
+        switch self {
+        case .metric: "Metric (cm)"
+        case .imperial: "Imperial (in)"
+        }
+    }
+
+    var symbol: String {
+        switch self {
+        case .metric: "cm"
+        case .imperial: "in"
+        }
+    }
 }

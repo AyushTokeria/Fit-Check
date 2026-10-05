@@ -42,7 +42,9 @@ struct OnboardingView: View {
             RegionStepView(draft: draft)
         case .bodyType:
             BodyTypeStepView(draft: draft)
-        case .welcome, .measurements, .facePhoto, .avatarPreview:
+        case .measurements:
+            MeasurementsStepView(draft: draft)
+        case .welcome, .facePhoto, .avatarPreview:
             Text(step.title)
                 .font(.largeTitle.bold())
         }
@@ -52,10 +54,9 @@ struct OnboardingView: View {
         if let next = step.next {
             step = next
         } else {
-            // Placeholder: measurements aren't collected yet, so they come from the sample profile.
-            modelContext.insert(
-                BodyProfile.sample(bodyType: draft.bodyType ?? .masc, region: draft.region ?? .uk)
-            )
+            if let profile = draft.makeProfile() {
+                modelContext.insert(profile)
+            }
         }
     }
 }

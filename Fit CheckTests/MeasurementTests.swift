@@ -63,4 +63,38 @@ struct MeasurementTests {
         #expect(abs(LengthConversion.cm(fromDisplayValue: 100, units: .imperial) - 254) < 1e-9)
     }
 
+    @Test func parseAcceptsMetricAndImperialText() throws {
+        #expect(try MeasurementKind.height.parse("178", units: .metric).get() == 178)
+        let cm = try MeasurementKind.height.parse("70", units: .imperial).get()
+        #expect(abs(cm - 177.8) < 1e-9)
+    }
+
+    @Test func parseAcceptsCommaDecimalsAndWhitespace() throws {
+        #expect(try MeasurementKind.waist.parse(" 82,5 ", units: .metric).get() == 82.5)
+    }
+
+    @Test func parseReportsEmptyNotANumberAndOutOfRange() {
+        func failure(_ text: String, units: MeasurementUnits = .metric) -> MeasurementInputError? {
+            if case .failure(let error) = MeasurementKind.height.parse(text, units: units) { error } else { nil }
+        }
+        #expect(failure("") == .empty)
+        #expect(failure("   ") == .empty)
+        #expect(failure("tall") == .notANumber)
+        #expect(failure("nan") == .notANumber)
+        #expect(failure("inf") == .notANumber)
+        #expect(failure("17") == .outOfRange)
+        #expect(failure("5000") == .outOfRange)
+        #expect(failure("20", units: .imperial) == .outOfRange)
+    }
+
+    @Test func displayRangeValuesAreThemselvesValid() throws {
+        for kind in MeasurementKind.allCases {
+            for units in MeasurementUnits.allCases {
+                let range = kind.displayRange(units: units)
+                #expect(try kind.parse("\(range.lowerBound)", units: units).get() > 0)
+                #expect(try kind.parse("\(range.upperBound)", units: units).get() > 0)
+            }
+        }
+    }
+
 }

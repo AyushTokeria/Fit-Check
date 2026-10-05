@@ -25,15 +25,16 @@ This file records what has actually been built: how the code is organised, what 
 | `Fit_CheckApp.swift` | `@main` entry point. Shows `RootTabView` and attaches the on-disk SwiftData container from `AppSchema.makeContainer()`. |
 | `AppRootView.swift` | First-launch gating. Queries `BodyProfile`: with none it shows `OnboardingView`, otherwise `RootTabView`. Has "First launch" and "Returning user" Previews. |
 | `Onboarding/OnboardingStep.swift` | Pure, `nonisolated` ordering of the onboarding steps (welcome, region, body type, measurements, face photo, avatar preview) with `next`, `previous`, `isFirst`, `isLast` and `isSkippable` (only the face photo). |
-| `Onboarding/OnboardingView.swift` | The onboarding container: progress bar, the current step's content and Back/Skip/Next buttons. Next is disabled until the step's answer is given. Region and body type are real screens; the other steps still show a title placeholder. Finishing inserts a sample profile built from the chosen region and body type, with sample measurements (temporary until the measurements step exists). |
-| `Onboarding/OnboardingDraft.swift` | `@Observable` draft of the answers collected so far (region, body type). Nothing is saved until the flow finishes. `canAdvance(from:)` says whether a step's required answer has been given. |
+| `Onboarding/OnboardingView.swift` | The onboarding container: progress bar, the current step's content and Back/Skip/Next buttons. Next is disabled until the step's answer is given. Region, body type and measurements are real screens; face photo and avatar preview still show a title placeholder. Finishing saves the user's own `BodyProfile` built by `OnboardingDraft.makeProfile()`. |
+| `Onboarding/OnboardingDraft.swift` | `@Observable` draft of the answers so far: region, body type, fit preference, units and the raw text of each measurement. Nothing is saved until the flow finishes. Units follow the region until the user picks one, and switching units converts what's already typed. `canAdvance(from:)` says whether a step's required answers are valid, and `makeProfile()` builds the final `BodyProfile` (measurements in cm), or returns nil if anything is missing. |
 | `Onboarding/OptionList.swift` | Reusable single-choice list (tappable rows with a checkmark and a VoiceOver selected trait), used by the region and body type steps. |
 | `Onboarding/RegionStepView.swift` | Region step: United Kingdom or United States. |
 | `Onboarding/BodyTypeStepView.swift` | Body type step: Masculine or Feminine. |
+| `Onboarding/MeasurementsStepView.swift` | Measurements step: a metric/imperial switch, one decimal-pad field per measurement with an inline error showing the allowed range in the current units, and a slim/regular/relaxed fit picker. Bra size is not here yet. |
 | `RootTabView.swift` | Root `TabView` with three tabs: Wardrobe, Outfits and Profile. Each tab has its own `NavigationStack`, so navigation history is kept per tab. |
 | `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. |
-| `Models/ProfileTypes.swift` | Small enums used by the profile: `Region` (UK/US, with `displayName` and `defaultUnits`), `BodyType` (masc/fem, with `displayName`), `FitPreference` (slim/regular/relaxed) and `MeasurementUnits` (metric/imperial). |
-| `Models/Measurement.swift` | Pure, `nonisolated` helpers. `MeasurementKind` lists the eight body measurements with their plausible range in cm and an `isValid(cm:)` check. `LengthConversion` converts between cm and inches and between stored cm and a display value in the user's units. |
+| `Models/ProfileTypes.swift` | Small enums used by the profile: `Region` (UK/US, with `displayName` and `defaultUnits`), `BodyType` (masc/fem, with `displayName`), `FitPreference` (slim/regular/relaxed) and `MeasurementUnits` (metric/imperial, with a display name and symbol). `FitPreference` also has display names. |
+| `Models/Measurement.swift` | Pure, `nonisolated` helpers. `MeasurementKind` lists the eight body measurements with a display name, their plausible range in cm, an `isValid(cm:)` check, the range in display units, and `parse(_:units:)`, which turns typed text (commas allowed) into cm or a `MeasurementInputError` (empty, not a number, out of range). `LengthConversion` converts between cm and inches and between stored cm and a display value in the user's units. |
 | `Models/BraSize.swift` | `BraSystem` (UK/US) and `BraSize` (band, cup, system, stored as the user entered it). Cup letters convert through an explicit lookup table, never string math. `converted(to:)` returns nil for an invalid size. Valid bands are 28-48. |
 | `Models/BodyProfile.swift` | The SwiftData model for the user's body: region, body type, units, fit preference, optional face photo ID and eight measurements, all stored in cm. Units default from the region unless set explicitly. Also holds an optional `braSize` (intended for fem profiles). Has a `sample(...)` helper for Previews and tests. |
 | `Wardrobe/WardrobeView.swift` | Placeholder empty state. It becomes the garment grid in M2. |
@@ -45,10 +46,10 @@ This file records what has actually been built: how the code is organised, what 
 
 | File | What it covers |
 |---|---|
-| `OnboardingDraftTests.swift` | Region and body type steps only advance once answered, one answer doesn't unlock the other step, steps with no required answer always advance, and display names are non-empty and unique. |
+| `OnboardingDraftTests.swift` | Region, body type and measurements steps only advance once validly answered, units follow the region until chosen, switching units converts entries and leaves invalid text alone, `makeProfile()` needs every answer and stores cm, and display names are non-empty and unique. |
 | `OnboardingStepTests.swift` | Flow starts at welcome and ends at avatar preview, previous/next edges, next and previous are inverses, walking forward visits every step once, only the face photo is skippable. |
 | `BraSizeTests.swift` | UK to US and US to UK cup conversion, round trip for every cup, same-system no-op, band unchanged, invalid sizes rejected, label, and `braSize` persisting on a profile. |
-| `MeasurementTests.swift` | Range sanity, inclusive bounds, rejection of zero, negative, huge and NaN values, cm/inch conversion in both directions, round trip, and display values per unit system. |
+| `MeasurementTests.swift` | Text parsing (metric, imperial, commas, whitespace, empty, non-numeric, nan/inf, out of range), display ranges, range sanity, inclusive bounds, rejection of zero, negative, huge and NaN values, cm/inch conversion in both directions, round trip, and display values per unit system. |
 | `BodyProfileTests.swift` | Units default from region, an explicit units choice overrides the default, and a profile survives a save and fetch round trip. |
 | `AppSchemaTests.swift` | An in-memory container can be created and saved. The container's schema has exactly as many entities as `AppSchema.models`, which catches a model being left out of the registry. |
 
@@ -78,6 +79,8 @@ This file records what has actually been built: how the code is organised, what 
 
 ## Gotchas
 
+- **Unit switch rounding:** switching units rewrites typed values to one decimal place (178 cm becomes 70.1 in), so a round trip can shift a value by a few millimetres. Imperial height is a plain inch count, not feet and inches.
+
 - **Bra cup table:** the UK/US mapping follows the common chart (UK E = US DDD, UK F = US G, UK FF = US H, UK G = US I, UK GG = US J, UK H = US K). PLAN.md's example said UK FF is roughly US G, which is one step off most charts. Charts vary by brand, so check the table against a source you trust before launch. The table is a single array in `BraSize.swift`.
 
 - **Test target isolation:** `SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor` applies only to the app target. Test suites that touch main-actor APIs (such as `ModelContainer.mainContext` or anything in the app module) must be marked `@MainActor`. Without it, the build fails with "main actor-isolated property … can not be referenced from a nonisolated context".
@@ -91,7 +94,8 @@ This file records what has actually been built: how the code is organised, what 
 - Added `BraSize` with the UK/US cup table and the optional `braSize` on `BodyProfile`. Tests pass.
 - Added first-launch gating (`AppRootView`) and a placeholder onboarding flow with tested step ordering. Finishing the placeholder saves a sample profile, which is temporary.
 - Added the real Region and Body type screens, an `OnboardingDraft` for the answers, and a reusable `OptionList`. Next is disabled until a choice is made. Tests pass.
-- Still to do: the measurements, face photo and avatar preview screens, the profile editor, and first-launch gating.
+- Added the Measurements screen: unit switch, validated fields, fit preference. Finishing onboarding now saves the user's own profile instead of a sample. Tests pass.
+- Still to do: bra size (fem only), the face photo and avatar preview screens, the profile editor, and first-launch gating.
 
 ### M0: Foundation (2026-10-06)
 - Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.
