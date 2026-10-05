@@ -1,0 +1,56 @@
+# CLAUDE.md
+
+## Purpose
+
+<!-- TODO: fill in — what is Fit Check? Who is it for? What problem does it solve? -->
+
+## Project structure
+
+```
+Fit Check/                     # App target source (folder-referenced — new files here are
+  Assets.xcassets/             # picked up by Xcode automatically, no project.pbxproj edits needed)
+  ContentView.swift
+  Fit_CheckApp.swift           # @main App entry point
+Fit CheckTests/                # Unit test target (Swift Testing), hosted in the app
+  Fit_CheckTests.swift
+Fit Check.xcodeproj/
+  project.pbxproj
+  xcshareddata/xcschemes/Fit Check.xcscheme   # shared scheme, committed to git
+README.md
+CLAUDE.md
+```
+
+- Single app target: `Fit Check` (iOS, deployment target 27.0, iPhone + iPad).
+- Single test target: `Fit CheckTests` (Swift Testing, `TEST_HOST` = the app, can `@testable import Fit_Check`).
+- The scheme is shared and committed — do not delete `xcshareddata/xcschemes/Fit Check.xcscheme`.
+
+## Build and test commands
+
+Build for simulator:
+
+```sh
+xcodebuild -project "Fit Check.xcodeproj" -scheme "Fit Check" \
+  -destination "platform=iOS Simulator,name=iPhone 18 Pro" build
+```
+
+Run tests:
+
+```sh
+xcodebuild -project "Fit Check.xcodeproj" -scheme "Fit Check" \
+  -destination "platform=iOS Simulator,name=iPhone 18 Pro" test
+```
+
+`iPhone 18 Pro` is an iOS 27.0 simulator available on this machine (`xcrun simctl list devices available`). If it's missing on another machine, substitute any available iOS 27.0+ simulator name.
+
+**Claude must run both the build and test commands after making changes, and fix any resulting errors, before considering a task finished.**
+
+## Coding conventions
+
+- SwiftUI only — conform views to `View`, build UI in `body`. No UIKit unless a SwiftUI gap requires it.
+- Use Swift concurrency (`async`/`await`, actors) for asynchronous work. Do not use Combine.
+- The project uses Swift 5 language mode with approachable concurrency defaults: `MainActor` is the default actor isolation, so UI-facing types are main-actor-isolated by default — only opt out (`nonisolated`) when a type genuinely needs to run off the main actor.
+- Naming: `PascalCase` for types, `camelCase` for properties/methods.
+- `@State private var` for local SwiftUI state; `let` for constants; avoid force unwraps.
+- 4-space indentation.
+- Default to no comments; add one only when the *why* isn't obvious from the code itself.
+- Unit tests use Swift Testing (`import Testing`, `@Test`, `#expect`), not XCTest.
