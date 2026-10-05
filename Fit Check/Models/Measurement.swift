@@ -12,14 +12,14 @@ nonisolated enum MeasurementKind: String, CaseIterable, Identifiable {
 
     var validRangeCm: ClosedRange<Double> {
         switch self {
-        case .height: 120...230
-        case .shoulders: 30...70
-        case .chest: 60...160
-        case .waist: 50...150
-        case .hips: 60...160
-        case .torsoLength: 30...70
-        case .inseam: 55...105
-        case .thigh: 35...90
+        case .height: 70...250
+        case .shoulders: 20...75
+        case .chest: 40...200
+        case .waist: 35...200
+        case .hips: 40...200
+        case .torsoLength: 15...80
+        case .inseam: 20...115
+        case .thigh: 15...110
         }
     }
 

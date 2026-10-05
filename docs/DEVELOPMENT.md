@@ -62,6 +62,7 @@ This file records what has actually been built: how the code is organised, what 
 |---|---|---|
 | 2026-10-06 | Create feature folders only when they get their first file. | Git doesn't track empty folders. The full planned list is in PLAN.md. |
 | 2026-10-06 | Create the SwiftData container in M0 with an empty schema. | It lets every later milestone just register its models. An empty `Schema` works without problems (verified by tests). |
+| 2026-10-06 | Measurement ranges cover children as well as adults (height 70-250 cm, etc.). | The app can be used by children. Validation is only a typo guard, not a judgement on body size. |
 | 2026-10-06 | Removed the template `ContentView.swift` and `Fit_CheckTests.swift`. | They were replaced by `RootTabView` and `AppSchemaTests`. |
 
 ## Gotchas
@@ -73,7 +74,7 @@ This file records what has actually been built: how the code is organised, what 
 
 ### M1: Body profile + onboarding (in progress)
 - Added the profile enums and the `BodyProfile` model, registered in `AppSchema`. Tests pass.
-- Added `MeasurementKind` (valid ranges, validation) and `LengthConversion` (cm and inches). Tests pass. Ranges are first guesses and can be tuned.
+- Added `MeasurementKind` (valid ranges, validation) and `LengthConversion` (cm and inches). Tests pass. Ranges are deliberately wide so children (from about 70 cm tall) and larger adults are accepted; they only reject obviously impossible input.
 - Still to do: bra size, the onboarding screens, the profile editor, and first-launch gating.
 
 ### M0: Foundation (2026-10-06)

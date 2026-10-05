@@ -24,6 +24,15 @@ struct MeasurementTests {
         #expect(MeasurementKind.inseam.isValid(cm: 81))
     }
 
+    @Test func childAndLargeAdultValuesAreValid() {
+        #expect(MeasurementKind.height.isValid(cm: 85))
+        #expect(MeasurementKind.chest.isValid(cm: 50))
+        #expect(MeasurementKind.waist.isValid(cm: 48))
+        #expect(MeasurementKind.inseam.isValid(cm: 35))
+        #expect(MeasurementKind.height.isValid(cm: 205))
+        #expect(MeasurementKind.waist.isValid(cm: 160))
+    }
+
     @Test func implausibleValuesAreRejected() {
         #expect(!MeasurementKind.height.isValid(cm: 0))
         #expect(!MeasurementKind.height.isValid(cm: -170))
