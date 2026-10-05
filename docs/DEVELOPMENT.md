@@ -7,7 +7,7 @@ This file records what has actually been built: how the code is organised, what 
 | Milestone | Status | Date |
 |---|---|---|
 | M0 Foundation | Done | 2026-10-06 |
-| M1 Body profile + onboarding | Not started | |
+| M1 Body profile + onboarding | In progress | |
 | M2 Wardrobe core | Not started | |
 | M3 Filters + colour | Not started | |
 | M4 Background removal | Not started | |
@@ -25,6 +25,8 @@ This file records what has actually been built: how the code is organised, what 
 | `Fit_CheckApp.swift` | `@main` entry point. Shows `RootTabView` and attaches the on-disk SwiftData container from `AppSchema.makeContainer()`. |
 | `RootTabView.swift` | Root `TabView` with three tabs: Wardrobe, Outfits and Profile. Each tab has its own `NavigationStack`, so navigation history is kept per tab. |
 | `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. |
+| `Models/ProfileTypes.swift` | Small enums used by the profile: `Region` (UK/US, with `defaultUnits`), `BodyType` (masc/fem), `FitPreference` (slim/regular/relaxed) and `MeasurementUnits` (metric/imperial). |
+| `Models/BodyProfile.swift` | The SwiftData model for the user's body: region, body type, units, fit preference, optional face photo ID and eight measurements, all stored in cm. Units default from the region unless set explicitly. Has a `sample(...)` helper for Previews and tests. |
 | `Wardrobe/WardrobeView.swift` | Placeholder empty state. It becomes the garment grid in M2. |
 | `Outfits/OutfitsView.swift` | Placeholder empty state. It becomes the saved-outfits list in M7. |
 | `Profile/ProfileView.swift` | Placeholder empty state. It becomes the profile editor in M1. |
@@ -34,6 +36,7 @@ This file records what has actually been built: how the code is organised, what 
 
 | File | What it covers |
 |---|---|
+| `BodyProfileTests.swift` | Units default from region, an explicit units choice overrides the default, and a profile survives a save and fetch round trip. |
 | `AppSchemaTests.swift` | An in-memory container can be created and saved. The container's schema has exactly as many entities as `AppSchema.models`, which catches a model being left out of the registry. |
 
 ### Docs
@@ -65,6 +68,10 @@ This file records what has actually been built: how the code is organised, what 
 - **Synchronized folders:** both targets use Xcode's file-system-synchronized groups, so any file or subfolder added under `Fit Check/` or `Fit CheckTests/` is compiled automatically. Never hand-edit `project.pbxproj` to add files.
 
 ## Milestone log
+
+### M1: Body profile + onboarding (in progress)
+- Added the profile enums and the `BodyProfile` model, registered in `AppSchema`. Tests pass.
+- Still to do: bra size, measurement validation and unit conversion, the onboarding screens, the profile editor, and first-launch gating.
 
 ### M0: Foundation (2026-10-06)
 - Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.

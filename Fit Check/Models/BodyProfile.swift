@@ -1,0 +1,75 @@
+import Foundation
+import SwiftData
+
+@Model
+final class BodyProfile {
+    var id: UUID
+    var createdAt: Date
+    var updatedAt: Date
+
+    var region: Region
+    var bodyType: BodyType
+    var preferredUnits: MeasurementUnits
+    var fitPreference: FitPreference
+    var facePhotoID: UUID?
+
+    var heightCm: Double
+    var shouldersCm: Double
+    var chestCm: Double
+    var waistCm: Double
+    var hipsCm: Double
+    var torsoLengthCm: Double
+    var inseamCm: Double
+    var thighCm: Double
+
+    init(
+        region: Region,
+        bodyType: BodyType,
+        preferredUnits: MeasurementUnits? = nil,
+        fitPreference: FitPreference = .regular,
+        facePhotoID: UUID? = nil,
+        heightCm: Double,
+        shouldersCm: Double,
+        chestCm: Double,
+        waistCm: Double,
+        hipsCm: Double,
+        torsoLengthCm: Double,
+        inseamCm: Double,
+        thighCm: Double
+    ) {
+        let now = Date()
+        self.id = UUID()
+        self.createdAt = now
+        self.updatedAt = now
+        self.region = region
+        self.bodyType = bodyType
+        self.preferredUnits = preferredUnits ?? region.defaultUnits
+        self.fitPreference = fitPreference
+        self.facePhotoID = facePhotoID
+        self.heightCm = heightCm
+        self.shouldersCm = shouldersCm
+        self.chestCm = chestCm
+        self.waistCm = waistCm
+        self.hipsCm = hipsCm
+        self.torsoLengthCm = torsoLengthCm
+        self.inseamCm = inseamCm
+        self.thighCm = thighCm
+    }
+}
+
+extension BodyProfile {
+    static func sample(bodyType: BodyType = .masc, region: Region = .uk) -> BodyProfile {
+        BodyProfile(
+            region: region,
+            bodyType: bodyType,
+            heightCm: 178,
+            shouldersCm: 46,
+            chestCm: 98,
+            waistCm: 82,
+            hipsCm: 98,
+            torsoLengthCm: 50,
+            inseamCm: 81,
+            thighCm: 58
+        )
+    }
+}

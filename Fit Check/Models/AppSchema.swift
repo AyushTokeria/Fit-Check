@@ -1,7 +1,9 @@
 import SwiftData
 
 enum AppSchema {
-    static let models: [any PersistentModel.Type] = []
+    static let models: [any PersistentModel.Type] = [
+        BodyProfile.self,
+    ]
 
     static func makeContainer(inMemory: Bool = false) -> ModelContainer {
         let schema = Schema(models)
