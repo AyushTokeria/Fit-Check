@@ -28,6 +28,8 @@ Fit Check.xcodeproj/
 docs/PLAN.md                   # Product and build plan (what we intend to build)
 docs/DEVELOPMENT.md            # Development log (what has been built, decisions, gotchas)
 docs/QUESTIONS.md              # Decisions that need the owner, with the answer assumed meanwhile
+docs/ANNY.md                   # Findings from the research into building the 3D avatar on Anny
+tools/anny/                    # Python research and (later) export tooling for Anny; not shipped in the app
 README.md
 CLAUDE.md
 ```

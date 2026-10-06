@@ -75,7 +75,7 @@ Anny is PyTorch and cannot run on an iPhone, so it is converted on the Mac and s
 4. **Walk procedurally** from the existing walk-on timeline, so no motion-capture clip has to be licensed.
 5. **Base outfit as a texture** (white t-shirt and jeans) painted on the body's UV map, so it fits every body shape.
 
-Phases: tidy up, then a research spike (install Anny, read the real licence files, generate and measure bodies, try an export, show one static body in RealityKit, write `docs/ANNY.md`, then stop for review), then the export pipeline and Swift loader, the 3D avatar on screen, the face on 3D, and the walk-on and Home.
+The spike is done and the findings are in [ANNY.md](ANNY.md) (verdict: go, with conditions). Phases: tidy up, then a research spike (install Anny, read the real licence files, generate and measure bodies, try an export, show one static body in RealityKit, write `docs/ANNY.md`, then stop for review), then the export pipeline and Swift loader, the 3D avatar on screen, the face on 3D, and the walk-on and Home.
 
 **Paused until Anny is in place** (from the question bank answers): twelve skin tones, a different fade per page, the "Your avatar" section name, Home always showing the avatar, no preselected skin tone (grey until chosen), facial hair and glasses, the white t-shirt and jeans outfit, and the selfie rework (suggest skin tone and hair colour, library fallback, retake when no face is found, keep the photo). The 2D-only versions of the outfit, facial hair and glasses are dropped.
 

@@ -45,3 +45,13 @@ All 25 were asked and answered on 2026-10-06 after the overnight build. The "Wha
 | 25 | The simulator named in CLAUDE.md ("iPhone 18 Pro") no longer exists on this machine. Which simulator should the build and test commands use? | I used **iPhone 18 Pro Max** (the one that was booted) for everything and left CLAUDE.md unchanged. | CLAUDE.md | Confirmed | iPhone 18 Pro Max. |
 
 (More questions will be added below as they come up.)
+
+## New questions from the Anny spike
+
+| # | Question | What I recommend | Where it shows up | Status |
+|---|---|---|---|---|
+| 26 | Anny's base mesh is a nude mannequin, including the child bodies. Should the avatar **always be rendered clothed**, with no way to remove the outfit and no screen, export or screenshot showing the bare mesh? | **Yes, always clothed**, stylised and non-detailed, and have the App Store guidelines on minors checked before real users see it. | 3D avatar | Open |
+| 27 | Should the avatar's age range be limited (for example no babies), or kept as wide as Anny allows? | Keep the full range available in the model, and decide what the app offers after the policy above. | 3D avatar, onboarding | Open |
+| 28 | Hair, eyes, eyebrows, facial hair and glasses are not part of Anny. Where should they come from? | A short sourcing step for CC0 assets that fit Anny's mesh (MakeHuman publishes some, each with its own licence), falling back to simple modelled pieces. | Face on 3D | Open |
+| 29 | How should wardrobe photos appear on a 3D body: decals projected onto the body, a 2D overlay on a snapshot of the 3D pose, or real 3D garments later? | Decide before the outfit builder (M7). A 2D overlay on a snapshot is the simplest start; real 3D garments are the biggest job. | Outfit builder | Open |
+| 30 | Is an app asset of roughly 10 to 25 MB for the body model acceptable? | Yes, within App Store limits, and it can be measured after the export step. | App size | Open |
