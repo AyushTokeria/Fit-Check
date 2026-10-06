@@ -1,17 +1,105 @@
+import SwiftData
 import SwiftUI
 
 struct ProfileView: View {
+    @Query private var profiles: [BodyProfile]
+
     var body: some View {
-        ContentUnavailableView(
-            "No profile yet",
-            systemImage: "person.crop.circle",
-            description: Text("Your measurements and preferences will appear here.")
-        )
-        .navigationTitle("Profile")
+        Group {
+            if let profile = profiles.first {
+                ProfileForm(profile: profile)
+            } else {
+                ContentUnavailableView(
+                    "No profile yet",
+                    systemImage: "person.crop.circle",
+                    description: Text("Your measurements and preferences will appear here.")
+                )
+            }
+        }
+        .navigationTitle("Settings")
     }
 }
 
-#Preview(traits: .sampleData) {
+private struct ProfileForm: View {
+    @Bindable var profile: BodyProfile
+    @Environment(\.modelContext) private var modelContext
+    @State private var confirmingDelete = false
+    @State private var deleteFailed = false
+
+    var body: some View {
+        Form {
+            Section("Preferences") {
+                Picker("Region", selection: $profile.region) {
+                    ForEach(Region.allCases) { region in
+                        Text(region.displayName).tag(region)
+                    }
+                }
+                Picker("Units", selection: $profile.preferredUnits) {
+                    ForEach(MeasurementUnits.allCases) { units in
+                        Text(units.displayName).tag(units)
+                    }
+                }
+                Picker("Fit preference", selection: $profile.fitPreference) {
+                    ForEach(FitPreference.allCases) { fit in
+                        Text(fit.displayName).tag(fit)
+                    }
+                }
+            }
+            Section("Body") {
+                LabeledContent("Height", value: BodyFormat.height(cm: profile.heightCm, units: profile.preferredUnits))
+                row("Weight", profile.weightKg.map { BodyFormat.weight(kg: $0, units: profile.preferredUnits) })
+                ForEach(OnboardingDraft.typedKinds) { kind in
+                    row(kind.displayName, profile.cm(for: kind).map {
+                        BodyFormat.length(cm: $0, units: profile.preferredUnits)
+                    })
+                }
+                row("Bra size", profile.braSize?.displayText)
+            }
+            Section {
+                Button("Delete all my data", role: .destructive) {
+                    confirmingDelete = true
+                }
+            }
+        }
+        .onChange(of: profile.region) { profile.updatedAt = .now }
+        .onChange(of: profile.preferredUnits) { profile.updatedAt = .now }
+        .onChange(of: profile.fitPreference) { profile.updatedAt = .now }
+        .confirmationDialog("Delete all your data?", isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button("Delete everything", role: .destructive, action: deleteAllData)
+        } message: {
+            Text("This removes your profile and measurements from this device and restarts setup. It can't be undone.")
+        }
+        .alert("Couldn't delete your data", isPresented: $deleteFailed) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    private func row(_ title: String, _ value: String?) -> some View {
+        LabeledContent(title) {
+            if let value {
+                Text(value)
+            } else {
+                Text("Not set").foregroundStyle(.secondary)
+            }
+        }
+    }
+
+    private func deleteAllData() {
+        do {
+            try AppSchema.deleteAllData(in: modelContext)
+        } catch {
+            deleteFailed = true
+        }
+    }
+}
+
+#Preview("Full profile", traits: .sampleProfile) {
+    NavigationStack {
+        ProfileView()
+    }
+}
+
+#Preview("No profile", traits: .sampleData) {
     NavigationStack {
         ProfileView()
     }

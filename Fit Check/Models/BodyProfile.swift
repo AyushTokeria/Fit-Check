@@ -64,6 +64,19 @@ final class BodyProfile {
 }
 
 extension BodyProfile {
+    func cm(for kind: MeasurementKind) -> Double? {
+        switch kind {
+        case .height: heightCm
+        case .shoulders: shouldersCm
+        case .chest: chestCm
+        case .waist: waistCm
+        case .hips: hipsCm
+        case .torsoLength: torsoLengthCm
+        case .inseam: inseamCm
+        case .thigh: thighCm
+        }
+    }
+
     var hasBodyMeasurements: Bool {
         [shouldersCm, chestCm, waistCm, hipsCm, torsoLengthCm, inseamCm, thighCm]
             .allSatisfy { $0 != nil }

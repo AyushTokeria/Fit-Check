@@ -13,7 +13,7 @@ struct RootTabView: View {
                     OutfitsView()
                 }
             }
-            Tab("Profile", systemImage: "person.crop.circle") {
+            Tab("Settings", systemImage: "gearshape") {
                 NavigationStack {
                     ProfileView()
                 }
@@ -22,6 +22,6 @@ struct RootTabView: View {
     }
 }
 
-#Preview(traits: .sampleData) {
+#Preview(traits: .sampleProfile) {
     RootTabView()
 }

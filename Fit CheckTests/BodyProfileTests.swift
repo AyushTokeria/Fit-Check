@@ -69,4 +69,31 @@ struct BodyProfileTests {
         #expect(!loaded.hasBodyMeasurements)
     }
 
+    @Test func cmLookupMatchesEachStoredMeasurement() {
+        let profile = BodyProfile.sample()
+        #expect(profile.cm(for: .height) == 178)
+        #expect(profile.cm(for: .shoulders) == 46)
+        #expect(profile.cm(for: .chest) == 98)
+        #expect(profile.cm(for: .waist) == 82)
+        #expect(profile.cm(for: .hips) == 98)
+        #expect(profile.cm(for: .torsoLength) == 50)
+        #expect(profile.cm(for: .inseam) == 81)
+        #expect(profile.cm(for: .thigh) == 58)
+    }
+
+    @Test func cmLookupIsNilForMissingMeasurements() {
+        let profile = BodyProfile(region: .uk, bodyType: .masc, heightCm: 180)
+        #expect(profile.cm(for: .height) == 180)
+        for kind in OnboardingDraft.typedKinds {
+            #expect(profile.cm(for: kind) == nil)
+        }
+    }
+
+    @Test func everyMeasurementKindHasALookup() {
+        let profile = BodyProfile.sample()
+        for kind in MeasurementKind.allCases {
+            #expect(profile.cm(for: kind) != nil)
+        }
+    }
+
 }

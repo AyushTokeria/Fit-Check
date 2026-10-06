@@ -14,4 +14,15 @@ enum AppSchema {
             fatalError("Could not create ModelContainer: \(error)")
         }
     }
+
+    static func deleteAllData(in context: ModelContext) throws {
+        for model in models {
+            try deleteAll(of: model, in: context)
+        }
+        try context.save()
+    }
+
+    private static func deleteAll<T: PersistentModel>(of type: T.Type, in context: ModelContext) throws {
+        try context.delete(model: type)
+    }
 }

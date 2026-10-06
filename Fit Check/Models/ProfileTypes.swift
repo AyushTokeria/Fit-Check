@@ -1,4 +1,4 @@
-enum Region: String, Codable, CaseIterable, Identifiable {
+nonisolated enum Region: String, Codable, CaseIterable, Identifiable {
     case uk
     case us
 
@@ -19,7 +19,7 @@ enum Region: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum BodyType: String, Codable, CaseIterable, Identifiable {
+nonisolated enum BodyType: String, Codable, CaseIterable, Identifiable {
     case masc
     case fem
 
@@ -33,7 +33,7 @@ enum BodyType: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum FitPreference: String, Codable, CaseIterable, Identifiable {
+nonisolated enum FitPreference: String, Codable, CaseIterable, Identifiable {
     case slim
     case regular
     case relaxed
@@ -49,7 +49,7 @@ enum FitPreference: String, Codable, CaseIterable, Identifiable {
     }
 }
 
-enum MeasurementUnits: String, Codable, CaseIterable, Identifiable {
+nonisolated enum MeasurementUnits: String, Codable, CaseIterable, Identifiable {
     case metric
     case imperial
 

@@ -38,6 +38,10 @@ nonisolated struct BraSize: Codable, Equatable, Hashable {
         "\(band)\(cup)"
     }
 
+    var displayText: String {
+        "\(label) (\(system.rawValue.uppercased()))"
+    }
+
     var isValid: Bool {
         Self.validBands.contains(band) && Self.cups(in: system).contains(cup)
     }
