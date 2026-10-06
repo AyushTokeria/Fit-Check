@@ -13,6 +13,9 @@ final class BodyProfile {
     var fitPreference: FitPreference
     var facePhotoID: UUID?
     var braSize: BraSize?
+    var faceSource: FaceSource?
+    var faceCustomisation: FaceCustomisation?
+    var skinToneID: String?
 
     var heightCm: Double
     var weightKg: Double?
@@ -31,6 +34,9 @@ final class BodyProfile {
         fitPreference: FitPreference = .regular,
         facePhotoID: UUID? = nil,
         braSize: BraSize? = nil,
+        faceSource: FaceSource? = nil,
+        faceCustomisation: FaceCustomisation? = nil,
+        skinToneID: String? = nil,
         heightCm: Double,
         weightKg: Double? = nil,
         shouldersCm: Double? = nil,
@@ -51,6 +57,9 @@ final class BodyProfile {
         self.fitPreference = fitPreference
         self.facePhotoID = facePhotoID
         self.braSize = braSize
+        self.faceSource = faceSource
+        self.faceCustomisation = faceCustomisation
+        self.skinToneID = skinToneID
         self.heightCm = heightCm
         self.weightKg = weightKg
         self.shouldersCm = shouldersCm
@@ -89,6 +98,27 @@ extension BodyProfile {
         for kind in MeasurementKind.bodyKinds {
             setCm(values[kind], for: kind)
         }
+        updatedAt = .now
+    }
+
+    var skinTone: SkinTone {
+        SkinTone.tone(id: skinToneID) ?? .default
+    }
+
+    func updateSkinTone(_ tone: SkinTone) {
+        skinToneID = tone.id
+        updatedAt = .now
+    }
+
+    func updateFaceCustomisation(_ customisation: FaceCustomisation) {
+        faceSource = .custom
+        faceCustomisation = customisation
+        updatedAt = .now
+    }
+
+    func updateSelfie(photoID: UUID) {
+        faceSource = .selfie
+        facePhotoID = photoID
         updatedAt = .now
     }
 
