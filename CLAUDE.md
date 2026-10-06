@@ -16,7 +16,7 @@ Fit Check/                     # App target source (folder-referenced — new fi
   Fit_CheckApp.swift           # @main App entry point, attaches the ModelContainer
   RootTabView.swift            # Tab shell: Wardrobe | Outfits | Profile
   Models/                      # SwiftData @Models + AppSchema (model registry, container factory)
-  Wardrobe/  Outfits/  Profile/  # Feature folders (more appear per milestone, see docs/PLAN.md)
+  Wardrobe/  Outfits/  Settings/  # Feature folders (more appear per milestone, see docs/PLAN.md)
   Shared/                      # Cross-feature views and helpers, incl. SampleData preview modifier
 Fit CheckTests/                # Unit test target (Swift Testing), hosted in the app
 Fit Check.xcodeproj/
@@ -65,7 +65,7 @@ xcodebuild -project "Fit Check.xcodeproj" -scheme "Fit Check" \
 
 ## Architecture conventions
 
-- Code is organised by feature folder (`Wardrobe/`, `Outfits/`, `Profile/`, …). Only create a folder when it gets its first file.
+- Code is organised by feature folder (`Wardrobe/`, `Outfits/`, `Settings/`, …). Only create a folder when it gets its first file.
 - SwiftData `@Model` types live in `Models/` and must be added to `AppSchema.models`, or they won't be in the store.
 - Services (catalogue, image store, background removal, …) are protocols injected through `Environment`, with mock implementations for tests and Previews.
 - Every view has a `#Preview(traits: .sampleData)`, which provides an in-memory container. Seed preview data in `Shared/SampleData.swift`.

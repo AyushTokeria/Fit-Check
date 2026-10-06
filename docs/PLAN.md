@@ -84,7 +84,7 @@ All IDs are client-generated `UUID`s, and every model has `createdAt`/`updatedAt
 ## Architecture
 
 - **SwiftUI + SwiftData + `@Observable`**, MainActor by default. `TabView` with a `NavigationStack` per tab. Sheets handle the add flow and onboarding.
-- **Feature folders:** `Onboarding/`, `Wardrobe/`, `AddGarment/`, `Outfits/`, `Avatar/`, `Profile/`, `Services/`, `Models/`, `Shared/`.
+- **Feature folders:** `Onboarding/`, `Wardrobe/`, `AddGarment/`, `Outfits/`, `Avatar/`, `Settings/`, `Services/`, `Models/`, `Shared/`.
 - **Services are protocols injected through `Environment`.** This allows mocks in tests and Previews, and real implementations later:
   - `CatalogueService` takes a brand and query and returns ranked `[CatalogueProduct]`. v1 uses `BundledCatalogueService` (sample JSON shipped in the app). Later, `RemoteCatalogueService` will point at the backend.
   - `ImageStore`: save, load and delete by UUID.

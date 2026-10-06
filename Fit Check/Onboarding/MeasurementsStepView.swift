@@ -22,7 +22,7 @@ struct MeasurementsStepView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            Text("Even more personalised measurements, like bra size, can be added later in Settings.")
+            Text("Even more personalized measurements, like bra size, can be added later in Settings.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .opacity(0.7)

@@ -1,13 +1,13 @@
 import SwiftData
 import SwiftUI
 
-struct ProfileView: View {
+struct SettingsView: View {
     @Query private var profiles: [BodyProfile]
 
     var body: some View {
         Group {
             if let profile = profiles.first {
-                ProfileForm(profile: profile)
+                SettingsForm(profile: profile)
             } else {
                 ContentUnavailableView(
                     "No profile yet",
@@ -20,7 +20,7 @@ struct ProfileView: View {
     }
 }
 
-private struct ProfileForm: View {
+private struct SettingsForm: View {
     @Bindable var profile: BodyProfile
     @Environment(\.modelContext) private var modelContext
     @State private var confirmingDelete = false
@@ -140,12 +140,12 @@ private struct ProfileForm: View {
 
 #Preview("Full profile", traits: .sampleProfile) {
     NavigationStack {
-        ProfileView()
+        SettingsView()
     }
 }
 
 #Preview("No profile", traits: .sampleData) {
     NavigationStack {
-        ProfileView()
+        SettingsView()
     }
 }

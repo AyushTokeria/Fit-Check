@@ -15,7 +15,7 @@ struct RootTabView: View {
             }
             Tab("Settings", systemImage: "gearshape") {
                 NavigationStack {
-                    ProfileView()
+                    SettingsView()
                 }
             }
         }
