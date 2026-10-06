@@ -2,7 +2,7 @@ import SwiftUI
 
 struct ReadyWords: View {
     var body: some View {
-        Text("Are you ready to see yourself dressed?")
+        Text("Make your wardrobe come to life")
             .font(.largeTitle.bold())
             .multilineTextAlignment(.center)
             .padding(.horizontal)

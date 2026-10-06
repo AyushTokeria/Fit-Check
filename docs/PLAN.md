@@ -46,7 +46,7 @@ Skipping Measurements ends onboarding straight away for people who only want the
 2. **Selfie (own face).** The front camera only. The photo is stored on-device and shown on the avatar's head (cropped to the face). If the camera is unavailable or permission is denied, offer the avatar face instead.
 3. **Face customiser (avatar face).** One page with tabs: face shape, hair (style and colour), eyes (colour), eyebrows (style, position and colour), nose, ears. A live preview of the avatar updates as options change. The first version is deliberately small and can grow.
 4. **Skin tone.** A range of tones, chosen after the face. The body and face share it.
-5. **"Ready?" page.** Text such as "Are you ready to see yourself dressed?" (exact wording to be decided). Tap the screen to continue.
+5. **"Ready?" page.** The words are "Make your wardrobe come to life". Tap the screen to continue.
 6. **Finale.** The avatar, wearing a **base outfit** (a plain top and trousers), walks onto the screen toward the viewer in front of the words. As it arrives, the words fade out and **Home** comes up behind it.
 7. **Home.** The avatar standing in the middle of the screen, still. This is the only place the avatar is shown on its own; the outfit builder reuses the same avatar in M7.
 
