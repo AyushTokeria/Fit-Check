@@ -36,10 +36,10 @@ struct AvatarHead: View {
             headShape.fill(skin)
             if !neutral {
                 eyes
-                eyebrows
                 nose
                 mouth
                 hairFront
+                eyebrows
             }
         }
     }
@@ -97,7 +97,7 @@ struct AvatarHead: View {
                         Capsule().fill(colour).frame(width: headW * 0.22, height: thickness)
                     }
                 }
-                .offset(x: side * headW * 0.2, y: -headH * 0.14 + offset)
+                .offset(x: side * headW * 0.2, y: -headH * 0.12 + offset)
             }
         }
     }
@@ -155,17 +155,17 @@ struct AvatarHead: View {
         case .bald:
             EmptyView()
         case .buzzed:
-            cap(coverage: 0.3).opacity(0.55)
+            cap(coverage: 0.28).opacity(0.55)
         case .short, .bun, .curly, .afro:
-            cap(coverage: 0.38)
+            cap(coverage: 0.35)
         case .medium:
             ZStack {
-                cap(coverage: 0.42)
+                cap(coverage: 0.38)
                 Rectangle().fill(hair).frame(width: headW * 0.12, height: headH * 0.5).offset(x: -headW * 0.47, y: -headH * 0.05)
                 Rectangle().fill(hair).frame(width: headW * 0.12, height: headH * 0.5).offset(x: headW * 0.47, y: -headH * 0.05)
             }
         case .long:
-            cap(coverage: 0.42)
+            cap(coverage: 0.38)
         }
     }
 

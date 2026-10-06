@@ -7,6 +7,13 @@ extension FaceOption {
     var id: String { rawValue }
 }
 
+nonisolated protocol ColourFaceOption: FaceOption {
+    var hex: UInt32 { get }
+}
+
+extension HairColour: ColourFaceOption {}
+extension EyeColour: ColourFaceOption {}
+
 nonisolated enum FaceShape: String, FaceOption {
     case oval, round, square, heart, long
 

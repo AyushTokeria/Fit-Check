@@ -55,6 +55,7 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 | `Onboarding/TaglineStepView.swift` | "This app will change the way you dress, forever." |
 | `Onboarding/AvatarChoiceStepView.swift` | "Let's first select your avatar" fades in centred, then moves up as two tall cards fade in side by side. Each card shows the grey placeholder figure for that body with a Man or Woman label under it (remove the labels when the real unlabelled avatars arrive, see Future modifications). Tapping one saves the choice and moves on. |
 | `Onboarding/FaceChoiceStepView.swift` | "Now, your face": two cards, "Use my own face" (selfie) and "Design a face". Tapping one saves the choice and moves on along that path. |
+| `Onboarding/FaceCustomiserStepView.swift` | The "Design a face" page: a title and hint above the face customiser. |
 | `Onboarding/ReadyStepView.swift` | "Are you ready to see yourself dressed?" Tap anywhere to continue. |
 | `Onboarding/SkinToneStepView.swift` | The skin tone page: a full-figure preview that updates as you choose (showing the selfie as the head on the selfie path) above the skin tone picker. |
 | `Onboarding/PersonaliseStepView.swift` | "But an avatar is not enough. Let's make it more personal. Let's make the avatar *you*." with *you* in bold italics. |
@@ -77,6 +78,9 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 | `Avatar/ColorHex.swift` | `Color(hex:)`, used to turn the palette values into colours. |
 | `Avatar/AvatarBust.swift` | The avatar's head and upper body only (the top third of the figure, clipped), for previews where the face matters. |
 | `Avatar/SkinTonePicker.swift` | The ten skin tone swatches in a grid with a selection ring and the chosen tone's name. Used by onboarding and, later, Settings. |
+| `Avatar/FaceCustomiserTab.swift` | Pure, `nonisolated` description of the customiser: `FaceControl` (the nine things that can be changed, each with a title) and `FaceCustomiserTab` (Face, Hair, Eyes, Brows, Nose, Ears) with the controls on each tab. Every control sits on exactly one tab. |
+| `Avatar/OptionChips.swift` | `OptionChips` (a wrapping grid of labelled choices for any face option) and `ColourSwatches` (a wrapping grid of colour circles for the hair and eye colours), both with a selection ring and VoiceOver selection. |
+| `Avatar/FaceCustomiserView.swift` | The reusable face customiser: a live head-and-shoulders preview, a scrolling tab bar and the controls for the selected tab, bound to a `FaceCustomisation`. Used by onboarding and, later, Settings. |
 | `Avatar/AvatarGallery.swift` | Previews only: bodies and skin tones, and a walk cycle. |
 | `Services/ImageStore.swift` | Where photos live. The `ImageStoring` protocol saves image data and returns a new id, loads, deletes by id, and deletes everything. `FileImageStore` keeps files in Application Support/FitCheck/Images (protected until first unlock), and `InMemoryImageStore` is for tests and Previews. The current store is available through the `imageStore` environment value. Models store only the ids. |
 | `Models/BodyFormat.swift` | Pure, `nonisolated` display text for the Settings screen: height (whole cm, or feet and inches), weight (kg or lbs) and lengths (at most one decimal, locale-aware, cm or in). |
@@ -109,6 +113,7 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 | `BraSizeEditTests.swift` | Starting at 34B in the region's system, starting from an existing size, an invalid existing size falling back, switching systems converting the size (and every cup surviving a round trip), same-system no-op, band kept, cup index clamping, every wheel combination being a valid size, and the region to bra system mapping. |
 | `AvatarLookTests.swift` | Skin tones (ten, unique, ordered light to deep, lookup), every face option list (unique ids and names, valid fallback, valid colours), customisation encoding and decoding, unknown and missing saved values falling back, and the face fields saving and reloading on a profile. |
 | `AvatarLayoutTests.swift` | Parts run top to bottom in order, everything fits inside the frame, the body outline at each key height, the waist being narrower than shoulders and hips on both bodies, broader masculine shoulders and wider feminine hips, the outline being smooth, distinct face widths, and scaling with the frame. Also the walking pose: no swing standing or at the start and middle of a step, swing within its limits, arms opposite legs, the cycle repeating, and the bob. |
+| `FaceCustomiserTabTests.swift` | Every control lives on exactly one tab, every tab has controls, titles are non-empty and unique, the tabs are Face, Hair, Eyes, Brows, Nose and Ears with the expected controls, and the colour options expose their colours. |
 | `ImageStoreTests.swift` | Saving and loading back, unique ids, unknown ids, deleting one image, deleting something that isn't there, delete-all being repeatable, the in-memory version behaving the same, and the default folder location. |
 | `MeasurementTests.swift` | Text parsing (metric, imperial, commas, whitespace, empty, non-numeric, nan/inf, out of range), display ranges, range sanity, inclusive bounds, rejection of zero, negative, huge and NaN values, cm/inch conversion in both directions, round trip, and display values per unit system. Error messages, input text and its round trip, and the list of body kinds |
 | `MeasurementEditTests.swift` | Starting values as text, missing values starting empty, unchanged values keeping their exact stored value, edits parsed into cm (metric and imperial), clearing and filling fields, invalid text blocking saving with the right message, and one bad field not hiding other edits. |
@@ -192,9 +197,10 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 - Working through the avatar setup (M1b to M1d) on assumed answers, listed in [QUESTIONS.md](QUESTIONS.md). Added the data for it: ten skin tones, the face option lists, a tolerant `FaceCustomisation`, and the face fields on `BodyProfile`. Tests pass.
 - Drew the placeholder avatar: a layered figure with two body shapes, ten skin tones, the base outfit, a head with customisable face parts and hair, and standing and walking poses. Looked at it in the simulator and tuned the proportions. Tests pass.
 - Added the image store (files by id in Application Support, plus an in-memory version), ready for the selfie. Tests pass.
-- Reworked the onboarding steps for the face paths (`OnboardingFlow`), added the face choice and ready pages, and the face fields on the draft and saved profile. The selfie, face customiser and finale pages are still placeholders (titles only). Tests pass.
+- Reworked the onboarding steps for the face paths (`OnboardingFlow`), added the face choice and ready pages, and the face fields on the draft and saved profile. The selfie and finale pages are still placeholders (titles only). Tests pass.
 - Added the skin tone page and the reusable skin tone picker and head-and-shoulders preview. Looked at it in the simulator.
-- Still to do: the selfie, customiser and finale pages, the selfie, the finale and Home, and Avatar settings.
+- Added the face customiser (live preview, tabs, chips and swatches), reusable for Settings. Looked at it in the simulator and fixed the eyebrows being hidden under the hair (they are now drawn on top).
+- Still to do: the selfie and finale pages, the selfie, the finale and Home, and Avatar settings.
 
 ### M0: Foundation (2026-10-06)
 - Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.
