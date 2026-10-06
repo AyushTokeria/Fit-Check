@@ -7,7 +7,7 @@ struct MeasurementsStepView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Measurements")
                 .font(.largeTitle.bold())
-            Text("The rest of your body measurements shape your avatar. Estimates are fine. Just want a wardrobe? Tap Skip to continue without an avatar. You can add them later from your profile.")
+            Text("The rest of your body measurements shape your avatar. Estimates are fine. Just want a wardrobe? Tap Skip to continue without an avatar. You can add them later in Settings.")
                 .foregroundStyle(.secondary)
             Form {
                 Section("Body measurements") {
@@ -17,6 +17,12 @@ struct MeasurementsStepView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
+            Text("Even more personalised measurements, like bra size, can be added later in Settings.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .opacity(0.7)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
         }
     }
 

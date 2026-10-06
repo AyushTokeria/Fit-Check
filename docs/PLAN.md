@@ -12,7 +12,7 @@ This plan fixes v1 scope, screens, data model, architecture and a build order. E
 | v1 scope | Wardrobe + avatar + outfits. **No shop in v1.** |
 | Launch regions | **UK and US** first. |
 | Avatar | 2D first, 3D mannequin later. User picks a **masc or fem** body. Face from a **photo only** (no LiDAR or face scan). |
-| Measurements | Height, shoulders, chest, waist, hips, torso length, leg length (inseam), other lower-body measurements, fit preference. **Fem bodies also take a bra size**, which shapes the avatar's bust. |
+| Measurements | Height, shoulders, chest, waist, hips, torso length, leg length (inseam), other lower-body measurements, fit preference. **Bra size is an optional measurement added later in Settings** (not asked during onboarding, and not tied to the avatar choice); when set, it shapes the avatar's bust. |
 | Bras | A wardrobe category of their own (under Underwear & lingerie). |
 | Product data | Official APIs/feeds only, no scraping. "Only brands we have data for" is fine at launch. |
 | Failed match | Show a list of similar candidates. A manual path is needed for unbranded or bespoke items. |
@@ -30,7 +30,7 @@ This plan fixes v1 scope, screens, data model, architecture and a build order. E
 ## Screens and user flow
 
 ```
-First launch → Welcome → Region (UK/US) → Body type (masc/fem) → Measurements (units, fit preference; bra size if fem) → Face photo (optional, skippable) → Avatar preview → Tabs
+First launch → Welcome → Tagline → Avatar choice (two base avatars) → Personalise → Region (UK/US) → Units → Height → Weight → Measurements (skippable) → Fit preference → Face photo (optional, skippable) → Avatar preview → Tabs
 Tabs: Wardrobe | Outfits | Profile        (Shop tab added in v2)
 ```
 
@@ -51,7 +51,7 @@ Tabs: Wardrobe | Outfits | Profile        (Shop tab added in v2)
 All IDs are client-generated `UUID`s, and every model has `createdAt`/`updatedAt`, so cloud sync can be added later without migrating identity.
 
 - **BodyProfile** (single instance): measurements in cm (`Double`) for height, shoulders, chest, waist, hips, torso length, inseam and thigh. Also `fitPreference` (slim/regular/relaxed), `region` (UK/US), `preferredUnits` (defaults from region, switchable anywhere), an optional `facePhotoID`, `bodyType` (masc/fem), and an optional `braSize`.
-- **BraSize** (value type, fem only): `band` (number), `cup` (letter) and `system` (UK/US), **stored as the user entered it**. UK and US cup letters diverge above D (for example UK FF is roughly US G), so conversion is a tested lookup table, never string math.
+- **BraSize** (value type, optional, set in Settings): `band` (number), `cup` (letter) and `system` (UK/US), **stored as the user entered it**. UK and US cup letters diverge above D (for example UK FF is roughly US G), so conversion is a tested lookup table, never string math.
 - **Garment:** `category` (including **Underwear & lingerie**, with a **Bra** subcategory), `subcategory`, `brand?`, `productName`, `primaryColour` (hex plus a named bucket), `materials: [String]`, `seasons: Set<Season>`, `formality` (casual/smart-casual/business/formal), `sizeLabel?` with `sizeSystem` (UK/US/EU, since labels differ by region), `isBespoke`, `source` (catalogueMatch/manual/lookalike), `catalogueProductID?`, `productURL?`, `originalImageID`, `cutoutImageID?`, `notes`.
 - **Outfit:** `name` and `occasion?`, with `items: [OutfitItem]`.
 - **OutfitItem:** links an Outfit to a Garment, with `slot` and `layerOrder`. Slot rules (for example, full-body replaces top and bottom) live in pure, testable logic.
@@ -98,7 +98,7 @@ Every milestone ends with: build and tests passing from the CLI, Previews render
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | **Foundation:** folder layout, `ModelContainer`, tab shell with placeholders, preview sample data, conventions added to CLAUDE.md, this plan committed as `docs/PLAN.md` | App launches to three tabs; an empty test suite runs. |
-| M1 | **Body profile + onboarding:** model, region and body-type pickers, measurement form (cm/in, validation ranges), bra size (fem only, UK/US), fit preference, first-launch gating | Profile persists across relaunch; validation, unit conversion and bra-size conversion are tested. |
+| M1 | **Body profile + onboarding:** model, region and body-type pickers, intro pages, avatar choice, units, height and weight wheels, measurement form (cm/in, validation ranges, skippable), fit preference, first-launch gating (bra size is entered later in Settings) | Profile persists across relaunch; validation, unit conversion and bra-size conversion are tested. |
 | M2 | **Wardrobe core (manual path):** `Garment`, `ImageStore`, camera/PhotosUI, manual tag form, grid, detail, edit, delete | Can add, edit and delete items with photos; persistence is tested. |
 | M3 | **Filters + colour:** filter bar, `ColourExtractor`, brand list | Filters combine correctly (tested); colours are auto-filled. |
 | M4 | **Background removal:** Vision cutout in the add flow, with the original image as fallback | Cutouts appear in the grid; the UI stays responsive while processing. |
