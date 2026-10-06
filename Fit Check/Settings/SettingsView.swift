@@ -23,6 +23,7 @@ struct SettingsView: View {
 private struct SettingsForm: View {
     @Bindable var profile: BodyProfile
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.imageStore) private var imageStore
     @State private var confirmingDelete = false
     @State private var deleteFailed = false
     @State private var editing: EditableField?
@@ -32,6 +33,9 @@ private struct SettingsForm: View {
         case weight
         case measurements
         case braSize
+        case baseAvatar
+        case face
+        case skinTone
 
         var id: Self { self }
     }
@@ -54,6 +58,11 @@ private struct SettingsForm: View {
                         Text(fit.displayName).tag(fit)
                     }
                 }
+            }
+            Section("Avatar settings") {
+                editableRow("Base avatar", profile.bodyType.displayName, field: .baseAvatar)
+                editableRow("Face", profile.faceSource?.displayName, field: .face)
+                editableRow("Skin tone", profile.skinToneID == nil ? nil : profile.skinTone.name, field: .skinTone)
             }
             Section("Body") {
                 editableRow(
@@ -92,6 +101,9 @@ private struct SettingsForm: View {
             case .weight: WeightEditSheet(profile: profile)
             case .measurements: MeasurementsEditSheet(profile: profile)
             case .braSize: BraSizeEditSheet(profile: profile)
+            case .baseAvatar: BaseAvatarEditSheet(profile: profile)
+            case .face: FaceEditSheet(profile: profile)
+            case .skinTone: SkinToneEditSheet(profile: profile)
             }
         }
         .confirmationDialog("Delete all your data?", isPresented: $confirmingDelete, titleVisibility: .visible) {
@@ -132,6 +144,7 @@ private struct SettingsForm: View {
     private func deleteAllData() {
         do {
             try AppSchema.deleteAllData(in: modelContext)
+            try imageStore.deleteAll()
         } catch {
             deleteFailed = true
         }

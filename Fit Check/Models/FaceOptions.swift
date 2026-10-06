@@ -178,4 +178,11 @@ nonisolated enum EarStyle: String, FaceOption {
 nonisolated enum FaceSource: String, Codable, CaseIterable {
     case selfie
     case custom
+
+    var displayName: String {
+        switch self {
+        case .selfie: "Selfie"
+        case .custom: "Designed face"
+        }
+    }
 }

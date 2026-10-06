@@ -16,7 +16,10 @@ struct AvatarChoiceStepView: View {
             if showOptions {
                 HStack(spacing: 20) {
                     ForEach(BodyType.allCases) { bodyType in
-                        option(for: bodyType)
+                        AvatarChoiceCard(bodyType: bodyType, isSelected: draft.bodyType == bodyType) {
+                            draft.bodyType = bodyType
+                            onChosen()
+                        }
                     }
                 }
                 .transition(.opacity)
@@ -30,30 +33,6 @@ struct AvatarChoiceStepView: View {
             }
             showOptions = true
         }
-    }
-
-    private func option(for bodyType: BodyType) -> some View {
-        Button {
-            draft.bodyType = bodyType
-            onChosen()
-        } label: {
-            VStack(spacing: 12) {
-                AvatarView(appearance: AvatarAppearance(bodyType: bodyType), style: .neutral)
-                    .frame(height: 280)
-                Text(bodyType.displayName)
-                    .font(.title3.weight(.semibold))
-            }
-            .padding(.vertical, 16)
-            .frame(maxWidth: .infinity)
-            .background(.quaternary, in: .rect(cornerRadius: 20))
-                .overlay {
-                    if draft.bodyType == bodyType {
-                        RoundedRectangle(cornerRadius: 20).stroke(.tint, lineWidth: 2)
-                    }
-                }
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(draft.bodyType == bodyType ? .isSelected : [])
     }
 }
 

@@ -113,6 +113,17 @@ extension BodyProfile {
     func updateFaceCustomisation(_ customisation: FaceCustomisation) {
         faceSource = .custom
         faceCustomisation = customisation
+        facePhotoID = nil
+        updatedAt = .now
+    }
+
+    func useSelfie() {
+        faceSource = .selfie
+        updatedAt = .now
+    }
+
+    func updateBodyType(_ type: BodyType) {
+        bodyType = type
         updatedAt = .now
     }
 

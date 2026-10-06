@@ -15,9 +15,15 @@ struct ProfileAvatarView: View {
     }
 
     private func loadPhoto() -> Image? {
-        guard profile.faceSource == .selfie,
-              let id = profile.facePhotoID,
-              let data = imageStore.load(id)
+        profile.loadFacePhoto(from: imageStore)
+    }
+}
+
+extension BodyProfile {
+    func loadFacePhoto(from store: any ImageStoring) -> Image? {
+        guard faceSource == .selfie,
+              let id = facePhotoID,
+              let data = store.load(id)
         else { return nil }
         return Image(imageData: data)
     }
