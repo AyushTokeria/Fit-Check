@@ -8,7 +8,7 @@ This file records what has actually been built: how the code is organised, what 
 |---|---|---|
 | M0 Foundation | Done | 2026-10-06 |
 | M1 Body profile, onboarding and Settings | Done | 2026-10-06 |
-| M1b Avatar art and renderer | Done, with placeholder art drawn in SwiftUI (to be replaced) | 2026-10-06 |
+| M1b Avatar art and renderer | 2D placeholder done; **being replaced by a real 3D avatar built on Anny** (see PLAN.md) | |
 | M1c Face setup (selfie, face customiser, skin tone, Avatar settings) | Done (selfie checked on the simulator only) | 2026-10-06 |
 | M1d Finale and Home | Done (timing and feel not checked by hand) | 2026-10-06 |
 | M2 Wardrobe core | Not started | |
@@ -23,7 +23,7 @@ This file records what has actually been built: how the code is organised, what 
 
 Things we have agreed to come back to. Add to this list as new ideas come up.
 
-- **Real avatar art:** the avatar is placeholder art drawn in SwiftUI (`Avatar/AvatarView.swift` and `AvatarHead.swift`). Replace it with real art, including a proper walk cycle, once the art source is decided (see [QUESTIONS.md](QUESTIONS.md), question 1). The layout, poses, options and everything that uses the avatar were built to stay the same. The two avatars on the choice page, the base outfit and the face parts all come from this.
+- **Real avatar art (decided: 3D with Anny):** the plan is now a real 3D avatar built on Anny, NAVER LABS Europe's open body model; see "3D avatar with Anny" in PLAN.md. Until then the avatar is placeholder art drawn in SwiftUI (`Avatar/AvatarView.swift` and `AvatarHead.swift`). Replace it with real art, including a proper walk cycle, once the art source is decided (see [QUESTIONS.md](QUESTIONS.md), question 1). The layout, poses, options and everything that uses the avatar were built to stay the same. The two avatars on the choice page, the base outfit and the face parts all come from this.
 - **Names and wording:** confirmed in [QUESTIONS.md](QUESTIONS.md): "Design a face", "Make your wardrobe come to life" (the ready page) and "Your avatar" (the Settings section).
 - **Fade style for text:** decide what type of fade is best. Today every text page fades in as a whole with an ease-in over 0.9 s (`FadeStyle` in `Shared/FadeIn.swift`, with per-element delays). Options to try: line by line, word by word, a slight upward drift plus fade, or a slower fade for the intro pages than for setup pages.
 - **Base avatars:** replace the Man and Woman cards on the avatar choice page with two greyscale base avatars, one with a more masculine body and one with a more feminine body, with no text labels. This is now milestone M1b in [PLAN.md](PLAN.md). The page is already laid out for them, so only the card contents change. Add accessibility descriptions for each avatar when the labels go.
@@ -179,6 +179,7 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 | 2026-10-06 | The bra cup wheel is an index into the current system's cup list, and switching UK/US converts the size. | The UK and US cup letters differ above D, so keeping the same letter would change the size. Converting keeps the same real size selected. |
 | 2026-10-06 | Planned (not built): the avatar setup flow. Face from a front-camera selfie or a face customiser, then skin tone, a "ready" page, a walk-on finale and a Home screen with the standing avatar. All of it can be changed later in Settings → Avatar settings. | Gives people a way to make the avatar look like them without a detailed 3D scan, and gives the app a strong first impression. Walking is the only animation. |
 | 2026-10-06 | The Profile folder and view were renamed to Settings, and UI text uses US spelling ("personalized"). | The tab and screen are called Settings, and the owner's own wording uses the US spelling. Both are in the question bank to confirm. |
+| 2026-10-06 | The avatar becomes real 3D, built on Anny (NAVER LABS Europe, Apache 2.0 code, CC0 body data). Anny is converted on the Mac with Python and shaped, skinned and walked in Swift, drawn with RealityKit. The question-bank changes are paused until it is in place. | The owner wants a real 3D avatar. Anny covers all ages and body types with continuous controls, which suits children using the app, measurement-driven bodies and a more inclusive body choice. |
 | 2026-10-06 | Text follows the user's region: UK spelling for UK users, US for US users. | The owner's answer to question 7 in the question bank. |
 | 2026-10-06 | Removed the template `ContentView.swift` and `Fit_CheckTests.swift`. | They were replaced by `RootTabView` and `AppSchemaTests`. |
 
@@ -232,6 +233,7 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 - Added the selfie: front-camera capture, face detection and crop, saving through the image store, and the camera permission text in the project settings. Looked at the page in the simulator (which has no camera, so the unavailable state). A selfie that can't be stored falls back to a designed face. Not testable here: taking a real selfie, which needs a physical iPhone.
 - Added the finale and Home: the ready page, the walk-on in front of the words, the crossfade to a Home tab showing the standing avatar, a fourth tab, and a message for people with no avatar. Looked at the walk-on frames and both Home states in the simulator. Not checked by hand: the real timing, feel and crossfade of the walk-on.
 - Added Avatar settings in Settings (base avatar, face, skin tone) with the face editing reusing the selfie capture and the customiser, and "Delete all my data" now also deletes stored photos. Looked at the Settings list and the Face sheet in the simulator.
+- Decided to replace the 2D placeholder with a real 3D avatar built on Anny. The plan is in PLAN.md ("3D avatar with Anny"), with the question-bank changes paused until it is in place. Next: a research spike.
 - **M1 is complete.** Added the on-disk persistence tests and the whole-journey tests for both face paths. Everything remaining is listed under Future modifications, and the assumptions I made are in [QUESTIONS.md](QUESTIONS.md).
 - Still to do (all optional polish, see Future modifications): the selfie, the finale and Home, and Avatar settings.
 

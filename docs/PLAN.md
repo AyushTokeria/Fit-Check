@@ -11,7 +11,7 @@ This plan fixes v1 scope, screens, data model, architecture and a build order. E
 |---|---|
 | v1 scope | Wardrobe + avatar + outfits. **No shop in v1.** |
 | Launch regions | **UK and US** first. |
-| Avatar body | 2D first, 3D mannequin later. User picks one of **two base avatars** (currently a masc or fem body underneath; the more inclusive model comes later). No LiDAR or face scan. |
+| Avatar body | **Real 3D, built on Anny** (decided 2026-10-06), NAVER LABS Europe's open human body model. It covers infants to elderly, has continuous age, gender, height, weight and muscle controls and a skeleton, and is licensed Apache 2.0 (code) and CC0 (MakeHuman body and face data). The optional SMPL-X topology is non-commercial and must not be used. The user picks one of **two base avatars** (masc and fem presets of Anny's gender control; a more inclusive slider can come later). No LiDAR or face scan. |
 | Avatar face | **Two paths.** Either the user's own face, from a **selfie taken with the front camera** (camera only, no photo library), or an **avatar face** (name to be decided) built in a face customiser. Changeable any time in Settings under **Avatar settings**. |
 | Face customiser | A page of tabs, **not overly detailed, but enough that someone looks at it and says "yes, that's me"**: face shape, hair (style, colour), eyes (colour), eyebrows (style, position, colour), nose, ears. Built from an existing asset library or API if one fits (see Open questions). |
 | Skin tone | Chosen after the face, so the avatar's body and face match. Part of Avatar settings. |
@@ -65,6 +65,22 @@ All of these can be changed later in **Settings → Avatar settings**: the base 
 - **Settings:** edit region, units and fit preference, body details (height, weight, measurements) and bra size under Additional personalization (all built), **Avatar settings** (base avatar, selfie or face customiser, skin tone), favourite brands (stored now for the v2 shop), and "Delete all my data".
 - **Home:** the avatar standing in the middle. For someone who skipped avatar setup, an invitation to create one.
 
+### 3D avatar with Anny (decided 2026-10-06)
+
+Anny is PyTorch and cannot run on an iPhone, so it is converted on the Mac and shaped and animated in Swift:
+
+1. **Convert on the Mac (Python, in `tools/anny/`, not shipped).** Write one compact binary asset: the rest-pose mesh and UVs, the skeleton and skin weights, only the blendshape targets the app needs (as sparse deltas), a fitted mapping from body measurements to Anny's controls, and golden test bodies.
+2. **Shape and pose in Swift.** Pure, tested code turns controls into blendshape weights, applies them and skins the mesh, matching Anny's own output on the golden bodies.
+3. **Draw with RealityKit** behind the existing `AvatarView` API, so every screen switches over without being rewritten.
+4. **Walk procedurally** from the existing walk-on timeline, so no motion-capture clip has to be licensed.
+5. **Base outfit as a texture** (white t-shirt and jeans) painted on the body's UV map, so it fits every body shape.
+
+Phases: tidy up, then a research spike (install Anny, read the real licence files, generate and measure bodies, try an export, show one static body in RealityKit, write `docs/ANNY.md`, then stop for review), then the export pipeline and Swift loader, the 3D avatar on screen, the face on 3D, and the walk-on and Home.
+
+**Paused until Anny is in place** (from the question bank answers): twelve skin tones, a different fade per page, the "Your avatar" section name, Home always showing the avatar, no preselected skin tone (grey until chosen), facial hair and glasses, the white t-shirt and jeans outfit, and the selfie rework (suggest skin tone and hair colour, library fallback, retake when no face is found, keep the photo). The 2D-only versions of the outfit, facial hair and glasses are dropped.
+
+**Open:** how wardrobe photos appear on a 3D body (decals projected onto the body, a 2D overlay on a snapshot of the 3D pose, or real 3D garments later) must be decided before the outfit builder (M7).
+
 ## Data model (SwiftData, local)
 
 All IDs are client-generated `UUID`s, and every model has `createdAt`/`updatedAt`, so cloud sync can be added later without migrating identity.
@@ -90,7 +106,7 @@ All IDs are client-generated `UUID`s, and every model has `createdAt`/`updatedAt
   - `ImageStore`: save, load and delete by UUID.
   - `BackgroundRemover`: the Vision foreground-instance mask, run off the main actor as a nonisolated or `@concurrent` async function.
   - `ColourExtractor`: finds the dominant colour of the cutout.
-  - `AvatarRenderer`: the v1 `Avatar2DView`, with a RealityKit 3D version later behind the same input.
+  - Avatar rendering: a RealityKit 3D view of the Anny body behind the existing `AvatarView` API (the 2D placeholder drawing is kept only as a fallback).
 - **Avatar geometry is a pure module.** `BodyProfile` goes in, and a proportioned silhouette comes out, with **anchor points** (neck, shoulder line, chest, waist, hips, knee, ankle). There is one base silhouette per body type; for fem bodies, bra size sets the bust depth and shape. Garment cutouts are scaled and placed by category onto those anchors. Because the module is pure, it is fully unit-testable and can be reused when moving to 3D.
 - **Avatar setup (planned).**
   - An **asset catalogue** (bundled data) lists every part option (face shapes, hair styles, noses and so on) and every palette colour. Avatar parts are drawn as stacked layers, so one piece of art can be recoloured (skin tone, hair colour, eye colour) instead of drawing every combination.
@@ -126,7 +142,7 @@ Every milestone ends with: build and tests passing from the CLI, Previews render
 |---|---|---|
 | M0 | **Foundation:** folder layout, `ModelContainer`, tab shell with placeholders, preview sample data, conventions added to CLAUDE.md, this plan committed as `docs/PLAN.md` | App launches to three tabs; an empty test suite runs. |
 | M1 | **Body profile, onboarding and Settings (done):** model, intro pages, avatar choice (Man and Woman cards for now), units, height and weight wheels, measurement form (skippable), fit preference, first-launch gating, and a Settings screen where everything entered so far can be edited, plus delete-all-data. The avatar setup is in M1b to M1d below | Profile persists across relaunch; validation, unit conversion and bra-size conversion are tested. |
-| M1b | **Avatar art and renderer (built with placeholder art drawn in SwiftUI; real art to replace it):** the two base avatars, a base outfit, a standing pose, skin-tone recolouring, `AvatarView`; the Man and Woman cards on the avatar choice page are replaced by the avatars | The avatar renders in Previews for both bases and several skin tones; asset catalogue integrity is tested. |
+| M1b | **3D avatar with Anny** (replaces the 2D placeholder art; see "3D avatar with Anny" below): spike, export pipeline, Swift shaping and skinning, RealityKit view, face on 3D, procedural walk | Swift matches Anny's own output on golden test bodies; the avatar renders and walks in 3D on device at a smooth frame rate. |
 | M1c | **Face setup (built):** face choice page, front-camera selfie with face crop and the camera-denied fallback, the tabbed face customiser, the skin tone page, and **Settings → Avatar settings** for changing any of it | Both face paths end with a saved face; every choice persists and can be changed in Settings; customisation and crop logic are tested. Selfie checked on a physical iPhone. |
 | M1d | **Finale and Home (built):** the "ready" page, the walk-on animation in front of the words, the fade to Home, and the Home tab with the avatar standing | Tapping the screen plays the walk once and lands on Home; Home shows the standing avatar; wardrobe-only users see the invitation instead. |
 | M2 | **Wardrobe core (manual path):** `Garment`, `ImageStore`, camera/PhotosUI, manual tag form, grid, detail, edit, delete | Can add, edit and delete items with photos; persistence is tested. |
@@ -140,7 +156,7 @@ Every milestone ends with: build and tests passing from the CLI, Previews render
 **After v1 (roadmap, not yet planned in detail):**
 - M9: backend and the first real affiliate feed.
 - M10: accounts and cloud wardrobe sync.
-- M11: 3D avatar (RealityKit).
+- M11: (moved forward) the 3D avatar is now M1b. M11 becomes real 3D garments for the outfit builder, if the decal approach is not enough.
 - M12: shop feed, sizing engine (measurements → brand size charts) and affiliate links.
 - v3 (after the shop): accessories as a wardrobe category and outfit slot, starting with bags and hats.
 - Then: the website, a survey on LiDAR scanning, and the auto-basket service (after legal review).
