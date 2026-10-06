@@ -11,7 +11,11 @@ This plan fixes v1 scope, screens, data model, architecture and a build order. E
 |---|---|
 | v1 scope | Wardrobe + avatar + outfits. **No shop in v1.** |
 | Launch regions | **UK and US** first. |
-| Avatar | 2D first, 3D mannequin later. User picks a **masc or fem** body. Face from a **photo only** (no LiDAR or face scan). |
+| Avatar body | 2D first, 3D mannequin later. User picks one of **two base avatars** (currently a masc or fem body underneath; the more inclusive model comes later). No LiDAR or face scan. |
+| Avatar face | **Two paths.** Either the user's own face, from a **selfie taken with the front camera** (camera only, no photo library), or an **avatar face** (name to be decided) built in a face customiser. Changeable any time in Settings under **Avatar settings**. |
+| Face customiser | A page of tabs, **not overly detailed, but enough that someone looks at it and says "yes, that's me"**: face shape, hair (style, colour), eyes (colour), eyebrows (style, position, colour), nose, ears. Built from an existing asset library or API if one fits (see Open questions). |
+| Skin tone | Chosen after the face, so the avatar's body and face match. Part of Avatar settings. |
+| Finale and Home | After setup, a "ready" page. Tapping the screen makes the avatar **walk on in a base outfit, in front of the words**, then the words fade out as **Home** appears with the avatar standing in the middle. **Walking is the only animation**; the avatar on Home stands still. |
 | Measurements | Height, shoulders, chest, waist, hips, torso length, leg length (inseam), other lower-body measurements, fit preference. **Bra size is an optional measurement added later in Settings** (not asked during onboarding, and not tied to the avatar choice); when set, it shapes the avatar's bust. |
 | Bras | A wardrobe category of their own (under Underwear & lingerie). |
 | Product data | Official APIs/feeds only, no scraping. "Only brands we have data for" is fine at launch. |
@@ -23,16 +27,30 @@ This plan fixes v1 scope, screens, data model, architecture and a build order. E
 
 ## v1 product scope
 
-**In:** onboarding with measurements, an optional face photo, adding garments (photo → background removal → brand match or manual tags), wardrobe browsing with filters, a 2D avatar built from measurements, an outfit builder, saved outfits, editing your profile, and deleting all your data.
+**In:** onboarding with measurements, avatar setup (base avatar, selfie or customised face, skin tone) and the walk-on finale, a Home screen showing the avatar, adding garments (photo → background removal → brand match or manual tags), wardrobe browsing with filters, a 2D avatar built from measurements, an outfit builder, saved outfits, editing your profile, and deleting all your data.
 
 **Out (later):** shop feed, sizing engine, affiliate links, accounts and cloud sync, 3D avatar, website, auto-basket, subscriptions, and accessories such as bags and hats (v3).
 
 ## Screens and user flow
 
 ```
-First launch → Welcome → Tagline → Avatar choice (two base avatars) → Personalise → Region (UK/US) → Units → Height → Weight → Measurements (skippable) → Fit preference → Face photo (optional, skippable) → Avatar preview → Tabs
-Tabs: Wardrobe | Outfits | Profile        (Shop tab added in v2)
+First launch → Welcome → Tagline → Avatar choice (two base avatars) → Personalise → Region (UK/US) → Units → Height → Weight → Measurements (skippable) → Fit preference → Face choice (own face / avatar face) → Selfie (front camera)  OR  Face customiser (tabs) → Skin tone → "Ready?" page → Avatar walks on (finale) → Home
+Tabs: Home | Wardrobe | Outfits | Settings        (Shop tab added in v2)
 ```
+
+Skipping Measurements ends onboarding straight away for people who only want the wardrobe. They get no avatar setup, and Home invites them to create one (it also lives in Settings).
+
+### Avatar setup and finale (designed, not built yet)
+
+1. **Face choice.** "Use your own face" or "Use an avatar face" (name to be decided). Two clear options.
+2. **Selfie (own face).** The front camera only. The photo is stored on-device and shown on the avatar's head (cropped to the face). If the camera is unavailable or permission is denied, offer the avatar face instead.
+3. **Face customiser (avatar face).** One page with tabs: face shape, hair (style and colour), eyes (colour), eyebrows (style, position and colour), nose, ears. A live preview of the avatar updates as options change. The first version is deliberately small and can grow.
+4. **Skin tone.** A range of tones, chosen after the face. The body and face share it.
+5. **"Ready?" page.** Text such as "Are you ready to see yourself dressed?" (exact wording to be decided). Tap the screen to continue.
+6. **Finale.** The avatar, wearing a **base outfit** (a plain top and trousers), walks onto the screen toward the viewer in front of the words. As it arrives, the words fade out and **Home** comes up behind it.
+7. **Home.** The avatar standing in the middle of the screen, still. This is the only place the avatar is shown on its own; the outfit builder reuses the same avatar in M7.
+
+All of these can be changed later in **Settings → Avatar settings**: the base avatar, selfie or face customisation, skin tone, and (already built) measurements and bra size.
 
 - **Wardrobe:** a grid of garment cutouts, a filter bar (category, season, fabric, formality, colour, brand) and a "+" button.
 - **Add garment (sheet, multi-step):**
@@ -44,13 +62,16 @@ Tabs: Wardrobe | Outfits | Profile        (Shop tab added in v2)
   6. Confirm, and the item is saved.
 - **Garment detail:** photo, tags, size label, and the outfits that use it. Edit and delete live here.
 - **Outfits:** a saved outfits list. Tapping one opens the **builder**: the avatar in the centre, with a swipeable carousel for each slot (outerwear, top, bottom or full-body, shoes; accessories come in v3). The carousels can be filtered by occasion or season. Saving asks for a name and occasion.
-- **Profile:** edit region, body type, measurements, bra size and fit preference, replace or remove the face photo, favourite brands (stored now for the v2 shop), units, and "Delete all my data".
+- **Settings:** edit region, units and fit preference, body details (height, weight, measurements) and bra size under Additional personalization (all built), **Avatar settings** (base avatar, selfie or face customiser, skin tone), favourite brands (stored now for the v2 shop), and "Delete all my data".
+- **Home:** the avatar standing in the middle. For someone who skipped avatar setup, an invitation to create one.
 
 ## Data model (SwiftData, local)
 
 All IDs are client-generated `UUID`s, and every model has `createdAt`/`updatedAt`, so cloud sync can be added later without migrating identity.
 
-- **BodyProfile** (single instance): measurements in cm (`Double`) for height, shoulders, chest, waist, hips, torso length, inseam and thigh. Also `fitPreference` (slim/regular/relaxed), `region` (UK/US), `preferredUnits` (defaults from region, switchable anywhere), an optional `facePhotoID`, `bodyType` (masc/fem), and an optional `braSize`.
+- **BodyProfile** (single instance): measurements in cm (`Double`) for height, shoulders, chest, waist, hips, torso length, inseam and thigh. Also `fitPreference` (slim/regular/relaxed), `region` (UK/US), `preferredUnits` (defaults from region, switchable anywhere), an optional `facePhotoID` (the selfie), `bodyType` (masc/fem, behind the base avatar choice), an optional `braSize`, and, once avatar setup is built, `faceSource` (selfie or custom), an optional `faceCustomisation` and a `skinTone`.
+- **FaceCustomisation** (value type, planned): the chosen option for each part, as IDs into a bundled asset catalogue plus a colour from a fixed palette: face shape, hair style and colour, eye colour, eyebrow style, position and colour, nose style, ear style. Stored as plain data so it survives asset changes (an unknown ID falls back to a default).
+- **SkinTone** (planned): a value from a fixed palette, applied to the body and face art.
 - **BraSize** (value type, optional, set in Settings): `band` (number), `cup` (letter) and `system` (UK/US), **stored as the user entered it**. UK and US cup letters diverge above D (for example UK FF is roughly US G), so conversion is a tested lookup table, never string math.
 - **Garment:** `category` (including **Underwear & lingerie**, with a **Bra** subcategory), `subcategory`, `brand?`, `productName`, `primaryColour` (hex plus a named bucket), `materials: [String]`, `seasons: Set<Season>`, `formality` (casual/smart-casual/business/formal), `sizeLabel?` with `sizeSystem` (UK/US/EU, since labels differ by region), `isBespoke`, `source` (catalogueMatch/manual/lookalike), `catalogueProductID?`, `productURL?`, `originalImageID`, `cutoutImageID?`, `notes`.
 - **Outfit:** `name` and `occasion?`, with `items: [OutfitItem]`.
@@ -71,7 +92,13 @@ All IDs are client-generated `UUID`s, and every model has `createdAt`/`updatedAt
   - `ColourExtractor`: finds the dominant colour of the cutout.
   - `AvatarRenderer`: the v1 `Avatar2DView`, with a RealityKit 3D version later behind the same input.
 - **Avatar geometry is a pure module.** `BodyProfile` goes in, and a proportioned silhouette comes out, with **anchor points** (neck, shoulder line, chest, waist, hips, knee, ankle). There is one base silhouette per body type; for fem bodies, bra size sets the bust depth and shape. Garment cutouts are scaled and placed by category onto those anchors. Because the module is pure, it is fully unit-testable and can be reused when moving to 3D.
-- **Tests (Swift Testing):** measurement validation and unit conversion, UK↔US bra size conversion, avatar geometry, catalogue ranking, catalogue-to-garment tag mapping, filter logic, outfit slot rules, and persistence round-trips using an in-memory `ModelContainer`.
+- **Avatar setup (planned).**
+  - An **asset catalogue** (bundled data) lists every part option (face shapes, hair styles, noses and so on) and every palette colour. Avatar parts are drawn as stacked layers, so one piece of art can be recoloured (skin tone, hair colour, eye colour) instead of drawing every combination.
+  - An `AvatarView` composes body, face, hair and the base outfit from the profile. The face customiser, Home, the finale and the outfit builder all use it.
+  - A `FaceCaptureService` protocol wraps the front camera, with a mock for tests and Previews. Camera capture needs AVFoundation (or UIKit's camera) because SwiftUI has no camera view, which is the documented exception to the SwiftUI-only rule. It also needs a camera usage description, and the selfie goes through the `ImageStore`.
+  - Cropping the selfie to the face is pure geometry on top of Vision's face rectangle, so it can be unit tested.
+  - The walk-on animation is a single module that plays the walk cycle, scales the avatar toward the viewer and hands off to Home. It is the only animation of the avatar.
+- **Tests (Swift Testing):** measurement validation and unit conversion, UK↔US bra size conversion, avatar geometry, catalogue ranking, catalogue-to-garment tag mapping, filter logic, outfit slot rules, face customisation validity (every chosen ID exists in the catalogue, unknown IDs fall back), catalogue integrity (every part and colour resolves), selfie crop geometry, and persistence round-trips using an in-memory `ModelContainer`.
 
 ## Backend brainstorm (decision needed before milestone 9, not now)
 
@@ -98,12 +125,15 @@ Every milestone ends with: build and tests passing from the CLI, Previews render
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | **Foundation:** folder layout, `ModelContainer`, tab shell with placeholders, preview sample data, conventions added to CLAUDE.md, this plan committed as `docs/PLAN.md` | App launches to three tabs; an empty test suite runs. |
-| M1 | **Body profile + onboarding:** model, region and body-type pickers, intro pages, avatar choice, units, height and weight wheels, measurement form (cm/in, validation ranges, skippable), fit preference, first-launch gating (bra size is entered later in Settings) | Profile persists across relaunch; validation, unit conversion and bra-size conversion are tested. |
+| M1 | **Body profile + onboarding up to fit preference, and Settings:** model, intro pages, avatar choice (Man and Woman cards for now), units, height and weight wheels, measurement form (skippable), fit preference, first-launch gating, and a Settings screen where everything entered so far can be edited, plus delete-all-data. **Done** apart from the avatar setup in M1b to M1d | Profile persists across relaunch; validation, unit conversion and bra-size conversion are tested. |
+| M1b | **Avatar art and renderer** (next, after the art source is decided): the two base avatars, a base outfit, a standing pose, skin-tone recolouring, `AvatarView`; the Man and Woman cards on the avatar choice page are replaced by the avatars | The avatar renders in Previews for both bases and several skin tones; asset catalogue integrity is tested. |
+| M1c | **Face setup:** face choice page, front-camera selfie with face crop and the camera-denied fallback, the tabbed face customiser, the skin tone page, and **Settings → Avatar settings** for changing any of it | Both face paths end with a saved face; every choice persists and can be changed in Settings; customisation and crop logic are tested. Selfie checked on a physical iPhone. |
+| M1d | **Finale and Home:** the "ready" page, the walk-on animation in front of the words, the fade to Home, and the Home tab with the avatar standing | Tapping the screen plays the walk once and lands on Home; Home shows the standing avatar; wardrobe-only users see the invitation instead. |
 | M2 | **Wardrobe core (manual path):** `Garment`, `ImageStore`, camera/PhotosUI, manual tag form, grid, detail, edit, delete | Can add, edit and delete items with photos; persistence is tested. |
 | M3 | **Filters + colour:** filter bar, `ColourExtractor`, brand list | Filters combine correctly (tested); colours are auto-filled. |
 | M4 | **Background removal:** Vision cutout in the add flow, with the original image as fallback | Cutouts appear in the grid; the UI stays responsive while processing. |
 | M5 | **Catalogue matching (bundled):** `CatalogueService` protocol, about 50–100 sample products across 3–5 brands, ranked candidates, "None of these" / bespoke / "looks like" paths | Ranking and tag mapping are tested; all three paths save correctly. |
-| M6 | **2D avatar:** geometry module, `Avatar2DView`, masc and fem silhouettes (bust from bra size), optional face-photo crop on the head | Avatar visibly changes with measurements; geometry is tested; previews cover several body profiles. |
+| M6 | **Avatar from measurements:** geometry module, bodies reshaped by measurements (bust from bra size when set), garment anchor points. The art and face come from M1b and M1c | Avatar visibly changes with measurements; geometry is tested; previews cover several body profiles. |
 | M7 | **Outfit builder:** slot carousels, garments drawn at anchor points, save and load outfits, outfits list | Can build, save and reopen outfits; slot rules are tested. |
 | M8 | **v1 launch readiness:** empty states, Dynamic Type and VoiceOver, delete-all-data, privacy manifest and App Store privacy labels, app icon, onboarding copy. **Buy the paid developer account here**, then TestFlight. | TestFlight build installed by testers. |
 
@@ -119,14 +149,28 @@ Every milestone ends with: build and tests passing from the CLI, Previews render
 - **Feed access is chicken-and-egg.** Affiliate networks approve publishers who already have a live app or site. That is why v1 runs on a bundled catalogue and a strong manual path, so launch never depends on feed approval.
 - **Season and formality are rarely explicit in feeds.** Brands tag category and often material, but season and formality usually have to be derived. Plan for a mapping layer and user correction.
 - **Free developer account limits:** it covers simulator and on-device testing (7-day profiles) through M7. TestFlight, App Store and later cloud services need the paid account.
-- **Face photo, measurements and bra size are personal data.** They stay on-device in v1, can be deleted from Profile, and are declared in the privacy manifest.
+- **Face photo, measurements and bra size are personal data.** They stay on-device in v1, can be deleted from Settings, and are declared in the privacy manifest. The selfie needs a camera permission with a clear reason, a graceful path if it is denied, and must be included in "Delete all my data".
+- **Avatar art is the biggest risk to the schedule.** The avatar setup needs two base bodies, a base outfit, a walk cycle, and a wide, inclusive range of face shapes, hairstyles and hair textures, and skin tones, all in one consistent style. Any asset source (a commissioned illustrator, a licensed pack, or an avatar library or API) must be checked for commercial licence terms, editing rights, working offline, privacy, and cost. Layered, recolourable art keeps the number of pieces manageable; a walk cycle multiplies the work, so it should be planned with the artist from the start.
+- **A real photo on a stylised body may look odd.** How the selfie is shown (cropped onto the head, versus only informing hair and skin tone) should be tried early with real art.
+- **The simulator has no camera.** The selfie flow can only be checked on a physical iPhone, which the free developer account allows with a 7-day profile.
 - **Two regions means two size systems.** UK and US garment and bra labels differ, so every size is stored with its system. Affiliate networks also differ by region, which matters at M9.
 
 ## Verification
 - After each milestone: run `xcodebuild build` and `xcodebuild test` with the shared scheme on an iOS 27 simulator. Both must pass before moving on.
 - Previews: every new view gets a Preview using in-memory sample data and mock services.
 - Manual simulator script per milestone (in the "Done when" column), e.g. M5: add an item from a bundled brand, add one with "None of these", add one marked bespoke, then confirm the tags and filters for each.
+- Avatar setup (M1c, M1d): take a selfie on a physical iPhone, deny the camera permission and confirm the fallback, build an avatar face, change the skin tone, watch the walk-on finale and land on Home, then change each choice again in Settings.
 - End of v1 (M8): a full run-through on a physical iPhone. Onboard, add 10 items through mixed paths, build and save 3 outfits, relaunch, and confirm everything persists. Then delete all data and confirm the app returns to onboarding.
 
 ## Open questions
-None. The website has no fixed timeline; it follows the app when it's ready.
+
+Needed before building the avatar setup (M1b to M1d):
+
+1. **Where does the art come from?** Commission an illustrator, license an asset pack, or use an avatar-building library or API. This needs a short research step first (licence, offline use, style, range of options, cost). Everything in M1b to M1d depends on it, including who makes the walk cycle.
+2. **Wording.** The exact text of the "ready" page, and the name for the "avatar face" option.
+3. **Skin tone for selfie users.** Assumed yes: the body still needs a tone that matches the photo. Confirm.
+4. **Home as a new first tab.** Assumed yes (Home, Wardrobe, Outfits, Settings). Confirm, and decide what a wardrobe-only user sees there.
+5. **How the selfie appears on the avatar.** Cropped onto the head, or only used to suggest hair and skin tone? Decide once real art exists.
+6. **Part list for the face customiser.** Starting with face shape, hair, eyes, eyebrows, nose and ears. Anything to add or drop for a first version (for example facial hair or glasses)?
+
+The website has no fixed timeline; it follows the app when it's ready.

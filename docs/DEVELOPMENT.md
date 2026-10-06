@@ -7,12 +7,15 @@ This file records what has actually been built: how the code is organised, what 
 | Milestone | Status | Date |
 |---|---|---|
 | M0 Foundation | Done | 2026-10-06 |
-| M1 Body profile + onboarding | In progress | |
+| M1 Body profile + onboarding up to fit preference, and Settings | Done (apart from the avatar setup below) | 2026-10-06 |
+| M1b Avatar art and renderer | Planned (waiting on the art source decision) | |
+| M1c Face setup (selfie, face customiser, skin tone, Avatar settings) | Planned | |
+| M1d Finale and Home | Planned | |
 | M2 Wardrobe core | Not started | |
 | M3 Filters + colour | Not started | |
 | M4 Background removal | Not started | |
 | M5 Catalogue matching | Not started | |
-| M6 2D avatar | Not started | |
+| M6 Avatar from measurements | Not started | |
 | M7 Outfit builder | Not started | |
 | M8 v1 launch readiness | Not started | |
 
@@ -20,13 +23,14 @@ This file records what has actually been built: how the code is organised, what 
 
 Things we have agreed to come back to. Add to this list as new ideas come up.
 
+- **Avatar setup and finale (designed, not built):** face choice (own face by front-camera selfie, or an avatar face from a tabbed customiser), skin tone, a "ready" page, then the avatar walks on in a base outfit in front of the words, the words fade out and Home appears with the avatar standing. The full design, the new milestones (M1b to M1d), the risks and six open questions are in [PLAN.md](PLAN.md). Nothing is built yet, and it is waiting on the decision about where the avatar art comes from.
+- **Avatar face name and wording:** decide the name for the "avatar face" option and the exact text of the "ready" page ("Are you ready to see yourself dressed?" is the working version).
 - **Fade style for text:** decide what type of fade is best. Today every text page fades in as a whole with an ease-in over 0.9 s (`FadeStyle` in `Shared/FadeIn.swift`, with per-element delays). Options to try: line by line, word by word, a slight upward drift plus fade, or a slower fade for the intro pages than for setup pages.
-- **Base avatars:** replace the Man and Woman cards on the avatar choice page with two greyscale base avatars, one with a more masculine body and one with a more feminine body, with no text labels. The page is already laid out for them (two tall cards side by side), so only the card contents change. Add accessibility descriptions for each avatar when the labels go.
+- **Base avatars:** replace the Man and Woman cards on the avatar choice page with two greyscale base avatars, one with a more masculine body and one with a more feminine body, with no text labels. This is now milestone M1b in [PLAN.md](PLAN.md). The page is already laid out for them, so only the card contents change. Add accessibility descriptions for each avatar when the labels go.
 - **More inclusive body choice:** replace the masc/fem `BodyType` (and the Man/Woman wording) with a more inclusive model behind the two avatars.
 - **Bra size and the avatar:** bra size is entered in Settings (under Additional personalization), not in onboarding. When the avatar is built (M6), use it, when set, to shape the bust.
 - **Page transition:** pages currently slide horizontally. Decide whether a vertical scroll, a fade or something else suits the intro better.
-- **Edit bra size in Settings:** height, weight and the seven measurements can be edited from Settings. Bra size (band, cup, UK/US switch) is still read-only. This is also how someone who skipped measurements adds them later, and the avatar should prompt for them (`BodyProfile.hasBodyMeasurements`).
-- **More Settings sections:** change the avatar choice, replace or remove the face photo, favourite brands, and extend "Delete all my data" to cover saved photos once images exist.
+- **More Settings sections:** the Avatar settings section (base avatar, selfie or face customiser, skin tone) is planned in M1c. Still to come after that: favourite brands, and extending "Delete all my data" to cover the selfie and other saved images.
 - **Rename the Profile code:** the tab and screen are called Settings, but the folder, `ProfileView` and the related Previews still say Profile. Rename when convenient.
 - **Wheel tuning:** row height, number size and fade strength of the height and weight wheels, once tried by hand.
 - **Imperial height display:** show feet and inches in the profile editor, and consider typed input as an alternative to the wheels.
@@ -124,6 +128,7 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 | 2026-10-06 | Bra size sits in its own "Additional personalization" section of Settings. | It is optional and not tied to the avatar choice. |
 | 2026-10-06 | All seven measurements are edited together in one sheet, and blank fields are allowed. | Quicker for someone filling in several after skipping, and it lets them add some now and the rest later. The avatar still needs all seven (`hasBodyMeasurements`). |
 | 2026-10-06 | The bra cup wheel is an index into the current system's cup list, and switching UK/US converts the size. | The UK and US cup letters differ above D, so keeping the same letter would change the size. Converting keeps the same real size selected. |
+| 2026-10-06 | Planned (not built): the avatar setup flow. Face from a front-camera selfie or a face customiser, then skin tone, a "ready" page, a walk-on finale and a Home screen with the standing avatar. All of it can be changed later in Settings → Avatar settings. | Gives people a way to make the avatar look like them without a detailed 3D scan, and gives the app a strong first impression. Walking is the only animation. |
 | 2026-10-06 | Removed the template `ContentView.swift` and `Fit_CheckTests.swift`. | They were replaced by `RootTabView` and `AppSchemaTests`. |
 
 ## Gotchas
@@ -161,7 +166,8 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 - Moved bra size into an "Additional personalization" section of Settings, and made height and weight editable there with the scroll wheels in a Cancel/Done sheet (the wheel views are shared with onboarding). Fixed a wheel bug where a starting value near the top of the list was shown one row off. Checked in the simulator: the Settings layout, the height sheet and the wheel start positions. Not checked by hand: tapping the rows and saving.
 - Added editing of the seven measurements from Settings (one large sheet, Cancel/Done, inline range errors, blank means not set, untouched values stay exact). The onboarding Measurements page and the editor now share `MeasurementField`. Checked in the simulator: the Settings list and the editor with and without values. Not checked by hand: typing, the errors appearing and saving.
 - Added bra size editing in Settings: a sheet with a UK/US switch and band and cup wheels, converting the size when the system changes, and a Remove button. Checked in the simulator with a size set and not set. Not checked by hand: switching systems and saving. Everything in Settings is now editable.
-- Still to do: the face photo and avatar preview screens.
+- Planning only, no code: designed the avatar setup and finale (face choice, selfie, face customiser, skin tone, "ready" page, walk-on, Home) and wrote it into [PLAN.md](PLAN.md) as milestones M1b to M1d, with new risks and open questions. The face photo and avatar preview steps in the current onboarding are placeholders that M1c and M1d will replace.
+- Still to do: the avatar setup (M1b to M1d).
 
 ### M0: Foundation (2026-10-06)
 - Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.
