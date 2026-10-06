@@ -17,6 +17,13 @@ nonisolated enum Region: String, Codable, CaseIterable, Identifiable {
         case .us: .imperial
         }
     }
+
+    var braSystem: BraSystem {
+        switch self {
+        case .uk: .uk
+        case .us: .us
+        }
+    }
 }
 
 nonisolated enum BodyType: String, Codable, CaseIterable, Identifiable {

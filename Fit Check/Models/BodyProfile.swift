@@ -92,6 +92,11 @@ extension BodyProfile {
         updatedAt = .now
     }
 
+    func updateBraSize(_ size: BraSize?) {
+        braSize = size
+        updatedAt = .now
+    }
+
     func updateHeight(cm: Double) {
         heightCm = cm
         updatedAt = .now

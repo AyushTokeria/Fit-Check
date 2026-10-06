@@ -4,6 +4,7 @@ struct WheelPicker: View {
     let values: [Int]
     @Binding var selection: Int
     let accessibilityTitle: String
+    var label: (Int) -> String = { String($0) }
 
     private let rowHeight: CGFloat = 48
     @State private var isExpanded = false
@@ -34,7 +35,7 @@ struct WheelPicker: View {
         .sensoryFeedback(.selection, trigger: selection)
         .accessibilityElement()
         .accessibilityLabel(accessibilityTitle)
-        .accessibilityValue("\(selection)")
+        .accessibilityValue(label(selection))
         .accessibilityAdjustableAction(adjust)
     }
 
@@ -48,7 +49,7 @@ struct WheelPicker: View {
     private func row(_ value: Int) -> some View {
         let height = rowHeight
         let expanded = isExpanded
-        return Text("\(value)")
+        return Text(label(value))
             .font(.system(size: 34, weight: .semibold).monospacedDigit())
             .frame(maxWidth: .infinity)
             .frame(height: height)

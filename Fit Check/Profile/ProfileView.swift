@@ -31,6 +31,7 @@ private struct ProfileForm: View {
         case height
         case weight
         case measurements
+        case braSize
 
         var id: Self { self }
     }
@@ -74,7 +75,7 @@ private struct ProfileForm: View {
                 }
             }
             Section("Additional personalization") {
-                row("Bra size", profile.braSize?.displayText)
+                editableRow("Bra size", profile.braSize?.displayText, field: .braSize)
             }
             Section {
                 Button("Delete all my data", role: .destructive) {
@@ -90,6 +91,7 @@ private struct ProfileForm: View {
             case .height: HeightEditSheet(profile: profile)
             case .weight: WeightEditSheet(profile: profile)
             case .measurements: MeasurementsEditSheet(profile: profile)
+            case .braSize: BraSizeEditSheet(profile: profile)
             }
         }
         .confirmationDialog("Delete all your data?", isPresented: $confirmingDelete, titleVisibility: .visible) {
@@ -99,12 +101,6 @@ private struct ProfileForm: View {
         }
         .alert("Couldn't delete your data", isPresented: $deleteFailed) {
             Button("OK", role: .cancel) {}
-        }
-    }
-
-    private func row(_ title: String, _ value: String?) -> some View {
-        LabeledContent(title) {
-            valueText(value)
         }
     }
 

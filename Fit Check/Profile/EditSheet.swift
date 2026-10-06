@@ -2,6 +2,7 @@ import SwiftUI
 
 struct EditSheet<Content: View>: View {
     let title: String
+    var detents: Set<PresentationDetent> = [.medium]
     let onSave: () -> Void
     @ViewBuilder let content: Content
     @Environment(\.dismiss) private var dismiss
@@ -28,7 +29,7 @@ struct EditSheet<Content: View>: View {
                 }
             }
         }
-        .presentationDetents([.medium])
+        .presentationDetents(detents)
     }
 }
 

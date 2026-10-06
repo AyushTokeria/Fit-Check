@@ -171,4 +171,25 @@ struct BodyProfileTests {
         #expect(BodyProfile.sample().typedMeasurements.count == 7)
     }
 
+    @Test func updatingBraSizeStoresItAndBumpsTheTimestamp() {
+        let profile = BodyProfile(region: .uk, bodyType: .masc, heightCm: 180)
+        profile.updatedAt = .distantPast
+        profile.updateBraSize(BraSize(band: 34, cup: "C", system: .uk))
+        #expect(profile.braSize == BraSize(band: 34, cup: "C", system: .uk))
+        #expect(profile.updatedAt > .distantPast)
+    }
+
+    @Test func removingTheBraSizeClearsIt() throws {
+        let container = AppSchema.makeContainer(inMemory: true)
+        let context = container.mainContext
+        let profile = BodyProfile.sample(bodyType: .fem)
+        context.insert(profile)
+        #expect(profile.braSize != nil)
+        profile.updateBraSize(nil)
+        try context.save()
+
+        let loaded = try #require(try context.fetch(FetchDescriptor<BodyProfile>()).first)
+        #expect(loaded.braSize == nil)
+    }
+
 }
