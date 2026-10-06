@@ -60,4 +60,14 @@ struct WheelAppearanceTests {
         #expect(WheelAppearance.scale(distance: 3) == 0.8)
     }
 
+    @Test func higherNumbersAreDisplayedAboveLowerOnes() {
+        #expect(WheelAppearance.displayOrder([1, 2, 3, 4]) == [4, 3, 2, 1])
+        #expect(WheelAppearance.displayOrder([]) == [])
+        #expect(WheelAppearance.displayOrder([7]) == [7])
+    }
+
+    @Test func displayOrderIsTheSameWhateverTheInputOrder() {
+        #expect(WheelAppearance.displayOrder([3, 1, 2]) == [3, 2, 1])
+    }
+
 }

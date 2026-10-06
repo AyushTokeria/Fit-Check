@@ -16,13 +16,13 @@ final class BodyProfile {
 
     var heightCm: Double
     var weightKg: Double?
-    var shouldersCm: Double
-    var chestCm: Double
-    var waistCm: Double
-    var hipsCm: Double
-    var torsoLengthCm: Double
-    var inseamCm: Double
-    var thighCm: Double
+    var shouldersCm: Double?
+    var chestCm: Double?
+    var waistCm: Double?
+    var hipsCm: Double?
+    var torsoLengthCm: Double?
+    var inseamCm: Double?
+    var thighCm: Double?
 
     init(
         region: Region,
@@ -33,13 +33,13 @@ final class BodyProfile {
         braSize: BraSize? = nil,
         heightCm: Double,
         weightKg: Double? = nil,
-        shouldersCm: Double,
-        chestCm: Double,
-        waistCm: Double,
-        hipsCm: Double,
-        torsoLengthCm: Double,
-        inseamCm: Double,
-        thighCm: Double
+        shouldersCm: Double? = nil,
+        chestCm: Double? = nil,
+        waistCm: Double? = nil,
+        hipsCm: Double? = nil,
+        torsoLengthCm: Double? = nil,
+        inseamCm: Double? = nil,
+        thighCm: Double? = nil
     ) {
         let now = Date()
         self.id = UUID()
@@ -64,6 +64,11 @@ final class BodyProfile {
 }
 
 extension BodyProfile {
+    var hasBodyMeasurements: Bool {
+        [shouldersCm, chestCm, waistCm, hipsCm, torsoLengthCm, inseamCm, thighCm]
+            .allSatisfy { $0 != nil }
+    }
+
     static func sample(bodyType: BodyType = .masc, region: Region = .uk) -> BodyProfile {
         BodyProfile(
             region: region,

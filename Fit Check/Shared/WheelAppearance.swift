@@ -1,6 +1,10 @@
 import Foundation
 
 nonisolated enum WheelAppearance {
+    static func displayOrder(_ values: [Int]) -> [Int] {
+        values.sorted(by: >)
+    }
+
     static func opacity(distance: Double, expanded: Bool) -> Double {
         let distance = abs(distance)
         let stops: [(distance: Double, opacity: Double)] = expanded

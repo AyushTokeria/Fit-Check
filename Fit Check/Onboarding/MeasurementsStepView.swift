@@ -7,21 +7,13 @@ struct MeasurementsStepView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Measurements")
                 .font(.largeTitle.bold())
-            Text("The rest of your body measurements shape your avatar. Estimates are fine, and you can change them later.")
+            Text("The rest of your body measurements shape your avatar. Estimates are fine. Just want a wardrobe? Tap Skip to continue without an avatar. You can add them later from your profile.")
                 .foregroundStyle(.secondary)
             Form {
                 Section("Body measurements") {
                     ForEach(OnboardingDraft.typedKinds) { kind in
                         row(for: kind)
                     }
-                }
-                Section("Fit preference") {
-                    Picker("Fit preference", selection: $draft.fitPreference) {
-                        ForEach(FitPreference.allCases) { fit in
-                            Text(fit.displayName).tag(fit)
-                        }
-                    }
-                    .pickerStyle(.segmented)
                 }
             }
             .scrollDismissesKeyboard(.interactively)

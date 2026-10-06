@@ -20,8 +20,8 @@ struct OnboardingView: View {
                         Button("Back") { step = previous }
                             .buttonStyle(.bordered)
                     }
-                    if step.isSkippable, let next = step.next {
-                        Button("Skip") { step = next }
+                    if step.isSkippable {
+                        Button("Skip", action: skip)
                             .buttonStyle(.bordered)
                     }
                     Spacer()
@@ -50,6 +50,8 @@ struct OnboardingView: View {
             WeightStepView(draft: draft)
         case .measurements:
             MeasurementsStepView(draft: draft)
+        case .fitPreference:
+            FitPreferenceStepView(draft: draft)
         case .welcome, .facePhoto, .avatarPreview:
             Text(step.title)
                 .font(.largeTitle.bold())
@@ -60,9 +62,21 @@ struct OnboardingView: View {
         if let next = step.next {
             step = next
         } else {
-            if let profile = draft.makeProfile() {
-                modelContext.insert(profile)
-            }
+            finish()
+        }
+    }
+
+    private func skip() {
+        if step.skipFinishesOnboarding {
+            finish(skippingMeasurements: true)
+        } else if let next = step.next {
+            step = next
+        }
+    }
+
+    private func finish(skippingMeasurements: Bool = false) {
+        if let profile = draft.makeProfile(skippingMeasurements: skippingMeasurements) {
+            modelContext.insert(profile)
         }
     }
 }

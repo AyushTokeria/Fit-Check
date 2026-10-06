@@ -46,4 +46,27 @@ struct BodyProfileTests {
         #expect(loaded.first?.heightCm == 178)
     }
 
+    @Test func sampleProfileHasAllBodyMeasurements() {
+        #expect(BodyProfile.sample().hasBodyMeasurements)
+    }
+
+    @Test func profileWithAMissingMeasurementIsIncomplete() {
+        let profile = BodyProfile.sample()
+        profile.hipsCm = nil
+        #expect(!profile.hasBodyMeasurements)
+    }
+
+    @Test func profileWithoutMeasurementsPersistsAndReloads() throws {
+        let container = AppSchema.makeContainer(inMemory: true)
+        let context = container.mainContext
+        context.insert(BodyProfile(region: .uk, bodyType: .masc, heightCm: 180, weightKg: 75))
+        try context.save()
+
+        let loaded = try #require(try context.fetch(FetchDescriptor<BodyProfile>()).first)
+        #expect(loaded.heightCm == 180)
+        #expect(loaded.weightKg == 75)
+        #expect(loaded.waistCm == nil)
+        #expect(!loaded.hasBodyMeasurements)
+    }
+
 }

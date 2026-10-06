@@ -70,21 +70,19 @@ final class OnboardingDraft {
         case .region: region != nil
         case .bodyType: bodyType != nil
         case .measurements: measurementsComplete
-        case .welcome, .units, .height, .weight, .facePhoto, .avatarPreview: true
+        case .welcome, .units, .height, .weight, .fitPreference, .facePhoto, .avatarPreview: true
         }
     }
 
-    func makeProfile() -> BodyProfile? {
-        guard
-            let region, let bodyType,
-            let shoulders = cm(for: .shoulders),
-            let chest = cm(for: .chest),
-            let waist = cm(for: .waist),
-            let hips = cm(for: .hips),
-            let torsoLength = cm(for: .torsoLength),
-            let inseam = cm(for: .inseam),
-            let thigh = cm(for: .thigh)
-        else { return nil }
+    func makeProfile(skippingMeasurements: Bool = false) -> BodyProfile? {
+        guard let region, let bodyType else { return nil }
+        var values: [MeasurementKind: Double] = [:]
+        if !skippingMeasurements {
+            for kind in Self.typedKinds {
+                guard let cm = cm(for: kind) else { return nil }
+                values[kind] = cm
+            }
+        }
         return BodyProfile(
             region: region,
             bodyType: bodyType,
@@ -92,13 +90,13 @@ final class OnboardingDraft {
             fitPreference: fitPreference,
             heightCm: heightCm,
             weightKg: weightKg,
-            shouldersCm: shoulders,
-            chestCm: chest,
-            waistCm: waist,
-            hipsCm: hips,
-            torsoLengthCm: torsoLength,
-            inseamCm: inseam,
-            thighCm: thigh
+            shouldersCm: values[.shoulders],
+            chestCm: values[.chest],
+            waistCm: values[.waist],
+            hipsCm: values[.hips],
+            torsoLengthCm: values[.torsoLength],
+            inseamCm: values[.inseam],
+            thighCm: values[.thigh]
         )
     }
 }

@@ -6,6 +6,7 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Identifiable {
     case height
     case weight
     case measurements
+    case fitPreference
     case facePhoto
     case avatarPreview
 
@@ -20,6 +21,7 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Identifiable {
         case .height: "Height"
         case .weight: "Weight"
         case .measurements: "Measurements"
+        case .fitPreference: "Fit preference"
         case .facePhoto: "Face photo"
         case .avatarPreview: "Your avatar"
         }
@@ -37,6 +39,10 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Identifiable {
     var isLast: Bool { next == nil }
 
     var isSkippable: Bool {
-        self == .facePhoto
+        self == .facePhoto || self == .measurements
+    }
+
+    var skipFinishesOnboarding: Bool {
+        self == .measurements
     }
 }

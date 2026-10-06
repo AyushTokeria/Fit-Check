@@ -11,7 +11,7 @@ struct WheelPicker: View {
     var body: some View {
         ScrollView(.vertical) {
             LazyVStack(spacing: 0) {
-                ForEach(values, id: \.self) { value in
+                ForEach(WheelAppearance.displayOrder(values), id: \.self) { value in
                     row(value)
                 }
             }

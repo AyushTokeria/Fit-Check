@@ -36,9 +36,17 @@ struct OnboardingStepTests {
         #expect(visited == OnboardingStep.allCases)
     }
 
-    @Test func onlyFacePhotoIsSkippable() {
+    @Test func onlyMeasurementsAndFacePhotoAreSkippable() {
         let skippable = OnboardingStep.allCases.filter(\.isSkippable)
-        #expect(skippable == [.facePhoto])
+        #expect(skippable == [.measurements, .facePhoto])
+    }
+
+    @Test func skippingMeasurementsFinishesOnboarding() {
+        #expect(OnboardingStep.measurements.skipFinishesOnboarding)
+        #expect(!OnboardingStep.facePhoto.skipFinishesOnboarding)
+        for step in OnboardingStep.allCases where step.skipFinishesOnboarding {
+            #expect(step.isSkippable)
+        }
     }
 
     @Test func unitsFollowRegionAndDimensionsFollowBodyType() {
@@ -47,6 +55,11 @@ struct OnboardingStepTests {
         #expect(OnboardingStep.bodyType.next == .height)
         #expect(OnboardingStep.height.next == .weight)
         #expect(OnboardingStep.weight.next == .measurements)
+    }
+
+    @Test func fitPreferenceHasItsOwnStepAfterMeasurements() {
+        #expect(OnboardingStep.measurements.next == .fitPreference)
+        #expect(OnboardingStep.fitPreference.next == .facePhoto)
     }
 
 }

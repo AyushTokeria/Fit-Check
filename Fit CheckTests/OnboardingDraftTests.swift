@@ -138,6 +138,8 @@ struct OnboardingDraftTests {
         #expect(draft.canAdvance(from: .height))
         #expect(draft.canAdvance(from: .weight))
         #expect(draft.canAdvance(from: .units))
+        #expect(draft.fitPreference == .regular)
+        #expect(draft.canAdvance(from: .fitPreference))
     }
 
     @Test func heightFeetAndInchesReflectTheSameHeight() {
@@ -175,6 +177,59 @@ struct OnboardingDraftTests {
     @Test func unitsDisplayNamesDescribeBothSystems() {
         #expect(MeasurementUnits.metric.displayName == "Metric (cm, kg)")
         #expect(MeasurementUnits.imperial.displayName == "Imperial (feet and inches, lbs)")
+    }
+
+    @Test func skippingMeasurementsKeepsEverythingElse() throws {
+        let draft = OnboardingDraft()
+        draft.region = .us
+        draft.bodyType = .fem
+        draft.fitPreference = .slim
+        draft.heightWholeCm = 165
+        draft.weightWholeKg = 60
+        let profile = try #require(draft.makeProfile(skippingMeasurements: true))
+        #expect(profile.region == .us)
+        #expect(profile.bodyType == .fem)
+        #expect(profile.preferredUnits == .imperial)
+        #expect(profile.fitPreference == .slim)
+        #expect(profile.heightCm == 165)
+        #expect(profile.weightKg == 60)
+        #expect(profile.shouldersCm == nil)
+        #expect(profile.chestCm == nil)
+        #expect(profile.waistCm == nil)
+        #expect(profile.hipsCm == nil)
+        #expect(profile.torsoLengthCm == nil)
+        #expect(profile.inseamCm == nil)
+        #expect(profile.thighCm == nil)
+        #expect(!profile.hasBodyMeasurements)
+    }
+
+    @Test func skippingIgnoresMeasurementsAlreadyTyped() throws {
+        let draft = filledDraft()
+        draft.inputs[.waist] = "90"
+        let profile = try #require(draft.makeProfile(skippingMeasurements: true))
+        #expect(profile.waistCm == nil)
+    }
+
+    @Test func skippingStillNeedsRegionAndBodyType() {
+        let draft = OnboardingDraft()
+        #expect(draft.makeProfile(skippingMeasurements: true) == nil)
+        draft.region = .uk
+        #expect(draft.makeProfile(skippingMeasurements: true) == nil)
+        draft.bodyType = .masc
+        #expect(draft.makeProfile(skippingMeasurements: true) != nil)
+    }
+
+    @Test func notSkippingStillNeedsEveryMeasurement() {
+        let draft = OnboardingDraft()
+        draft.region = .uk
+        draft.bodyType = .masc
+        #expect(draft.makeProfile() == nil)
+    }
+
+    @Test func fullProfileHasBodyMeasurements() throws {
+        let profile = try #require(filledDraft().makeProfile())
+        #expect(profile.hasBodyMeasurements)
+        #expect(profile.waistCm == 82)
     }
 
 }
