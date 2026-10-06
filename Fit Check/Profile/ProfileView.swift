@@ -30,6 +30,7 @@ private struct ProfileForm: View {
     private enum EditableField: Identifiable {
         case height
         case weight
+        case measurements
 
         var id: Self { self }
     }
@@ -64,10 +65,12 @@ private struct ProfileForm: View {
                     profile.weightKg.map { BodyFormat.weight(kg: $0, units: profile.preferredUnits) },
                     field: .weight
                 )
-                ForEach(OnboardingDraft.typedKinds) { kind in
-                    row(kind.displayName, profile.cm(for: kind).map {
-                        BodyFormat.length(cm: $0, units: profile.preferredUnits)
-                    })
+                ForEach(MeasurementKind.bodyKinds) { kind in
+                    editableRow(
+                        kind.displayName,
+                        profile.cm(for: kind).map { BodyFormat.length(cm: $0, units: profile.preferredUnits) },
+                        field: .measurements
+                    )
                 }
             }
             Section("Additional personalization") {
@@ -86,6 +89,7 @@ private struct ProfileForm: View {
             switch field {
             case .height: HeightEditSheet(profile: profile)
             case .weight: WeightEditSheet(profile: profile)
+            case .measurements: MeasurementsEditSheet(profile: profile)
             }
         }
         .confirmationDialog("Delete all your data?", isPresented: $confirmingDelete, titleVisibility: .visible) {

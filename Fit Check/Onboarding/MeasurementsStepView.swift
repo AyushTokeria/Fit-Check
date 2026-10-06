@@ -12,7 +12,12 @@ struct MeasurementsStepView: View {
             Form {
                 Section("Body measurements") {
                     ForEach(OnboardingDraft.typedKinds) { kind in
-                        row(for: kind)
+                        MeasurementField(
+                            kind: kind,
+                            text: binding(for: kind),
+                            units: draft.units,
+                            errorMessage: errorMessage(for: kind)
+                        )
                     }
                 }
             }
@@ -26,26 +31,6 @@ struct MeasurementsStepView: View {
         }
     }
 
-    private func row(for kind: MeasurementKind) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack {
-                Text(kind.displayName)
-                Spacer()
-                TextField("0", text: binding(for: kind))
-                    .keyboardType(.decimalPad)
-                    .multilineTextAlignment(.trailing)
-                    .frame(width: 80)
-                Text(draft.units.symbol)
-                    .foregroundStyle(.secondary)
-            }
-            if let message = errorMessage(for: kind) {
-                Text(message)
-                    .font(.caption)
-                    .foregroundStyle(.red)
-            }
-        }
-    }
-
     private func binding(for kind: MeasurementKind) -> Binding<String> {
         Binding(
             get: { draft.inputs[kind] ?? "" },
@@ -54,15 +39,8 @@ struct MeasurementsStepView: View {
     }
 
     private func errorMessage(for kind: MeasurementKind) -> String? {
-        switch draft.result(for: kind) {
-        case .success, .failure(.empty):
-            return nil
-        case .failure(.notANumber):
-            return "Enter a number."
-        case .failure(.outOfRange):
-            let range = kind.displayRange(units: draft.units)
-            return "Enter a value between \(Int(range.lowerBound)) and \(Int(range.upperBound)) \(draft.units.symbol)."
-        }
+        guard case .failure(let error) = draft.result(for: kind) else { return nil }
+        return kind.message(for: error, units: draft.units)
     }
 }
 

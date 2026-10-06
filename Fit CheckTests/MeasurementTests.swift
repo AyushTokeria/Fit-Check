@@ -97,4 +97,36 @@ struct MeasurementTests {
         }
     }
 
+    @Test func bodyKindsAreEveryKindExceptHeight() {
+        #expect(!MeasurementKind.bodyKinds.contains(.height))
+        #expect(MeasurementKind.bodyKinds.count == MeasurementKind.allCases.count - 1)
+    }
+
+    @Test func errorMessagesExplainTheProblem() {
+        #expect(MeasurementKind.waist.message(for: .empty, units: .metric) == nil)
+        #expect(MeasurementKind.waist.message(for: .notANumber, units: .metric) == "Enter a number.")
+        #expect(MeasurementKind.waist.message(for: .outOfRange, units: .metric) == "Enter a value between 35 and 200 cm.")
+        #expect(MeasurementKind.waist.message(for: .outOfRange, units: .imperial) == "Enter a value between 14 and 78 in.")
+    }
+
+    @Test func inputTextDropsUnneededDecimals() {
+        #expect(MeasurementKind.inputText(cm: 82, units: .metric) == "82")
+        #expect(MeasurementKind.inputText(cm: 82.5, units: .metric) == "82.5")
+        #expect(MeasurementKind.inputText(cm: 82.46, units: .metric) == "82.5")
+        #expect(MeasurementKind.inputText(cm: 82, units: .imperial) == "32.3")
+        #expect(MeasurementKind.inputText(cm: 76.2, units: .imperial) == "30")
+    }
+
+    @Test func inputTextCanBeParsedBack() throws {
+        for kind in MeasurementKind.bodyKinds {
+            for units in MeasurementUnits.allCases {
+                let range = kind.validRangeCm
+                let cm = (range.lowerBound + range.upperBound) / 2
+                let text = MeasurementKind.inputText(cm: cm, units: units)
+                let parsed = try kind.parse(text, units: units).get()
+                #expect(abs(parsed - cm) < 0.5)
+            }
+        }
+    }
+
 }

@@ -128,4 +128,47 @@ struct BodyProfileTests {
         #expect(loaded.weightKg == 90)
     }
 
+    @Test func setCmWritesTheRightField() {
+        let profile = BodyProfile(region: .uk, bodyType: .masc, heightCm: 180)
+        for (index, kind) in MeasurementKind.bodyKinds.enumerated() {
+            profile.setCm(Double(50 + index), for: kind)
+        }
+        #expect(profile.shouldersCm == 50)
+        #expect(profile.chestCm == 51)
+        #expect(profile.waistCm == 52)
+        #expect(profile.hipsCm == 53)
+        #expect(profile.torsoLengthCm == 54)
+        #expect(profile.inseamCm == 55)
+        #expect(profile.thighCm == 56)
+        #expect(profile.hasBodyMeasurements)
+    }
+
+    @Test func setCmWithNilClearsAMeasurementButNeverTheHeight() {
+        let profile = BodyProfile.sample()
+        profile.setCm(nil, for: .waist)
+        #expect(profile.waistCm == nil)
+        profile.setCm(nil, for: .height)
+        #expect(profile.heightCm == 178)
+    }
+
+    @Test func setMeasurementsReplacesAllSevenAndBumpsTheTimestamp() {
+        let profile = BodyProfile.sample()
+        profile.updatedAt = .distantPast
+        profile.setMeasurements([.waist: 90, .hips: 100])
+        #expect(profile.waistCm == 90)
+        #expect(profile.hipsCm == 100)
+        #expect(profile.shouldersCm == nil)
+        #expect(profile.thighCm == nil)
+        #expect(profile.heightCm == 178)
+        #expect(profile.updatedAt > .distantPast)
+    }
+
+    @Test func typedMeasurementsListsOnlyTheValuesThatAreSet() {
+        let profile = BodyProfile(region: .uk, bodyType: .masc, heightCm: 180, waistCm: 80)
+        #expect(profile.typedMeasurements[.waist] == 80)
+        #expect(profile.typedMeasurements[.height] == nil)
+        #expect(profile.typedMeasurements[.hips] == nil)
+        #expect(BodyProfile.sample().typedMeasurements.count == 7)
+    }
+
 }

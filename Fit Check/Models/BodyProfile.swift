@@ -64,6 +64,34 @@ final class BodyProfile {
 }
 
 extension BodyProfile {
+    var typedMeasurements: [MeasurementKind: Double] {
+        var values: [MeasurementKind: Double] = [:]
+        for kind in MeasurementKind.bodyKinds {
+            values[kind] = cm(for: kind)
+        }
+        return values
+    }
+
+    func setCm(_ cm: Double?, for kind: MeasurementKind) {
+        switch kind {
+        case .height: if let cm { heightCm = cm }
+        case .shoulders: shouldersCm = cm
+        case .chest: chestCm = cm
+        case .waist: waistCm = cm
+        case .hips: hipsCm = cm
+        case .torsoLength: torsoLengthCm = cm
+        case .inseam: inseamCm = cm
+        case .thigh: thighCm = cm
+        }
+    }
+
+    func setMeasurements(_ values: [MeasurementKind: Double]) {
+        for kind in MeasurementKind.bodyKinds {
+            setCm(values[kind], for: kind)
+        }
+        updatedAt = .now
+    }
+
     func updateHeight(cm: Double) {
         heightCm = cm
         updatedAt = .now

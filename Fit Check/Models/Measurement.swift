@@ -12,6 +12,8 @@ nonisolated enum MeasurementKind: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
+    static let bodyKinds = allCases.filter { $0 != .height }
+
     var validRangeCm: ClosedRange<Double> {
         switch self {
         case .height: 70...250
@@ -46,6 +48,24 @@ nonisolated enum MeasurementKind: String, CaseIterable, Identifiable {
         let lower = LengthConversion.displayValue(cm: validRangeCm.lowerBound, units: units)
         let upper = LengthConversion.displayValue(cm: validRangeCm.upperBound, units: units)
         return lower.rounded(.up)...upper.rounded(.down)
+    }
+
+    func message(for error: MeasurementInputError, units: MeasurementUnits) -> String? {
+        switch error {
+        case .empty:
+            return nil
+        case .notANumber:
+            return "Enter a number."
+        case .outOfRange:
+            let range = displayRange(units: units)
+            return "Enter a value between \(Int(range.lowerBound)) and \(Int(range.upperBound)) \(units.symbol)."
+        }
+    }
+
+    static func inputText(cm: Double, units: MeasurementUnits) -> String {
+        let value = LengthConversion.displayValue(cm: cm, units: units)
+        let rounded = (value * 10).rounded() / 10
+        return rounded == rounded.rounded() ? String(Int(rounded)) : String(format: "%.1f", rounded)
     }
 
     func parse(_ text: String, units: MeasurementUnits) -> Result<Double, MeasurementInputError> {

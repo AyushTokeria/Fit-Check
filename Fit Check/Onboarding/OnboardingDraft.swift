@@ -11,7 +11,7 @@ final class OnboardingDraft {
     var inputs: [MeasurementKind: String] = [:]
     private var unitsOverride: MeasurementUnits?
 
-    static let typedKinds = MeasurementKind.allCases.filter { $0 != .height }
+    static let typedKinds = MeasurementKind.bodyKinds
 
     var heightWholeCm: Int {
         get { HeightWheel.wholeCm(heightCm) }
