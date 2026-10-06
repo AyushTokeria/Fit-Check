@@ -9,20 +9,25 @@ struct WheelPicker: View {
     @State private var isExpanded = false
 
     var body: some View {
-        ScrollView(.vertical) {
-            LazyVStack(spacing: 0) {
-                ForEach(WheelAppearance.displayOrder(values), id: \.self) { value in
-                    row(value)
+        ScrollViewReader { proxy in
+            ScrollView(.vertical) {
+                LazyVStack(spacing: 0) {
+                    ForEach(WheelAppearance.displayOrder(values), id: \.self) { value in
+                        row(value)
+                    }
                 }
+                .scrollTargetLayout()
             }
-            .scrollTargetLayout()
-        }
-        .scrollPosition(id: position, anchor: .top)
-        .scrollTargetBehavior(.viewAligned)
-        .contentMargins(.vertical, rowHeight * 2, for: .scrollContent)
-        .scrollIndicators(.hidden)
-        .onScrollPhaseChange { _, phase in
-            isExpanded = phase == .tracking || phase == .interacting || phase == .decelerating
+            .scrollPosition(id: position, anchor: .top)
+            .scrollTargetBehavior(.viewAligned)
+            .contentMargins(.vertical, rowHeight * 2, for: .scrollContent)
+            .scrollIndicators(.hidden)
+            .onScrollPhaseChange { _, phase in
+                isExpanded = phase == .tracking || phase == .interacting || phase == .decelerating
+            }
+            .onAppear {
+                proxy.scrollTo(selection, anchor: .top)
+            }
         }
         .animation(.easeOut(duration: 0.2), value: isExpanded)
         .frame(width: 90, height: rowHeight * 5)
