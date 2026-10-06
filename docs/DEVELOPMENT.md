@@ -23,14 +23,18 @@ This file records what has actually been built: how the code is organised, what 
 
 Things we have agreed to come back to. Add to this list as new ideas come up.
 
-- **Avatar setup and finale (designed, not built):** face choice (own face by front-camera selfie, or an avatar face from a tabbed customiser), skin tone, a "ready" page, then the avatar walks on in a base outfit in front of the words, the words fade out and Home appears with the avatar standing. The full design, the new milestones (M1b to M1d), the risks and six open questions are in [PLAN.md](PLAN.md). Nothing is built yet, and it is waiting on the decision about where the avatar art comes from.
-- **Avatar face name and wording:** decide the name for the "avatar face" option and the exact text of the "ready" page ("Are you ready to see yourself dressed?" is the working version).
+- **Real avatar art:** the avatar is placeholder art drawn in SwiftUI (`Avatar/AvatarView.swift` and `AvatarHead.swift`). Replace it with real art, including a proper walk cycle, once the art source is decided (see [QUESTIONS.md](QUESTIONS.md), question 1). The layout, poses, options and everything that uses the avatar were built to stay the same. The two avatars on the choice page, the base outfit and the face parts all come from this.
+- **Names and wording to confirm:** "Design a face" (the avatar face option), "Are you ready to see yourself dressed?" (the ready page) and the Settings section names. All are assumptions listed in [QUESTIONS.md](QUESTIONS.md).
 - **Fade style for text:** decide what type of fade is best. Today every text page fades in as a whole with an ease-in over 0.9 s (`FadeStyle` in `Shared/FadeIn.swift`, with per-element delays). Options to try: line by line, word by word, a slight upward drift plus fade, or a slower fade for the intro pages than for setup pages.
 - **Base avatars:** replace the Man and Woman cards on the avatar choice page with two greyscale base avatars, one with a more masculine body and one with a more feminine body, with no text labels. This is now milestone M1b in [PLAN.md](PLAN.md). The page is already laid out for them, so only the card contents change. Add accessibility descriptions for each avatar when the labels go.
 - **More inclusive body choice:** replace the masc/fem `BodyType` (and the Man/Woman wording) with a more inclusive model behind the two avatars.
 - **Bra size and the avatar:** bra size is entered in Settings (under Additional personalization), not in onboarding. When the avatar is built (M6), use it, when set, to shape the bust.
 - **Page transition:** pages currently slide horizontally. Decide whether a vertical scroll, a fade or something else suits the intro better.
-- **More Settings sections:** the Avatar settings section (base avatar, selfie or face customiser, skin tone) is planned in M1c. Still to come after that: favourite brands, and extending "Delete all my data" to cover the selfie and other saved images.
+- **More Settings sections:** favourite brands, and (when the wardrobe exists) making sure "Delete all my data" also covers garment photos. It already deletes the profile and the selfie.
+- **Try the avatar setup on a real iPhone:** the selfie (permission prompt, capture, face crop, the denied and no-camera states) and the walk-on timing and crossfade can only be judged on a device. Tune `WalkOnTimeline` (length, start size, number of steps) and the Home crossfade by eye.
+- **Face crop quality:** the crop uses one detected face with a fixed margin. Check it on real selfies in different lighting, and consider showing the crop with a guide before saving.
+- **Customiser extras:** more options per part, extra parts such as facial hair or glasses, and a "surprise me" button. The first version is deliberately small.
+- **Avatar shaped by measurements:** the avatar currently only varies by base body, skin tone and face. Milestone M6 makes the body follow the measurements (and bra size when set).
 - **Wheel tuning:** row height, number size and fade strength of the height and weight wheels, once tried by hand.
 - **Imperial height display:** show feet and inches in the profile editor, and consider typed input as an alternative to the wheels.
 

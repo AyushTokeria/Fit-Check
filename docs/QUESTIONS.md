@@ -40,4 +40,6 @@ Status: **Open** (assumed, waiting for you), **Confirmed** (you agreed) or **Cha
 | 23 | Where do Avatar settings live? | A section called **Avatar settings** in Settings with Base avatar, Face and Skin tone. | Settings | Open |
 | 24 | What is the placeholder avatar's base outfit colour? | A grey t-shirt and dark slate trousers with black shoes, whatever the skin tone. | Avatar | Open |
 
+| 25 | The simulator named in CLAUDE.md ("iPhone 18 Pro") no longer exists on this machine. Which simulator should the build and test commands use? | I used **iPhone 18 Pro Max** (the one that was booted) for everything and left CLAUDE.md unchanged. | CLAUDE.md | Open |
+
 (More questions will be added below as they come up.)
