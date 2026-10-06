@@ -60,7 +60,9 @@ struct OnboardingView: View {
             FitPreferenceStepView(draft: draft)
         case .faceChoice:
             FaceChoiceStepView(draft: draft, onChosen: advance)
-        case .selfie, .faceCustomiser, .skinTone:
+        case .skinTone:
+            SkinToneStepView(draft: draft)
+        case .selfie, .faceCustomiser:
             Text(step.title)
                 .font(.largeTitle.bold())
         case .ready:

@@ -316,4 +316,20 @@ struct OnboardingDraftTests {
         #expect(profile.skinToneID == nil)
     }
 
+    @Test func theAvatarPreviewFollowsTheDraft() {
+        let draft = OnboardingDraft()
+        #expect(draft.appearance.bodyType == .masc)
+        draft.bodyType = .fem
+        draft.skinTone = SkinTone.all[8]
+        draft.face.hairStyle = .long
+        #expect(draft.appearance == AvatarAppearance(bodyType: .fem, skinTone: SkinTone.all[8], face: draft.face))
+    }
+
+    @Test func theSelfiePreviewOnlyAppliesOnTheSelfiePath() {
+        let draft = OnboardingDraft()
+        draft.selfieData = Data([1, 2, 3])
+        draft.faceSource = .custom
+        #expect(draft.selfieImage == nil)
+    }
+
 }

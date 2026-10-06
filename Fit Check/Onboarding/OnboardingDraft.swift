@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftUI
 
 @Observable
 final class OnboardingDraft {
@@ -67,6 +68,14 @@ final class OnboardingDraft {
 
     var measurementsComplete: Bool {
         Self.typedKinds.allSatisfy { cm(for: $0) != nil }
+    }
+
+    var appearance: AvatarAppearance {
+        AvatarAppearance(bodyType: bodyType ?? .masc, skinTone: skinTone, face: face)
+    }
+
+    var selfieImage: Image? {
+        faceSource == .selfie ? selfieData.flatMap { Image(imageData: $0) } : nil
     }
 
     var flow: OnboardingFlow {

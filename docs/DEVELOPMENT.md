@@ -56,8 +56,10 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 | `Onboarding/AvatarChoiceStepView.swift` | "Let's first select your avatar" fades in centred, then moves up as two tall cards fade in side by side. Each card shows the grey placeholder figure for that body with a Man or Woman label under it (remove the labels when the real unlabelled avatars arrive, see Future modifications). Tapping one saves the choice and moves on. |
 | `Onboarding/FaceChoiceStepView.swift` | "Now, your face": two cards, "Use my own face" (selfie) and "Design a face". Tapping one saves the choice and moves on along that path. |
 | `Onboarding/ReadyStepView.swift` | "Are you ready to see yourself dressed?" Tap anywhere to continue. |
+| `Onboarding/SkinToneStepView.swift` | The skin tone page: a full-figure preview that updates as you choose (showing the selfie as the head on the selfie path) above the skin tone picker. |
 | `Onboarding/PersonaliseStepView.swift` | "But an avatar is not enough. Let's make it more personal. Let's make the avatar *you*." with *you* in bold italics. |
 | `Shared/FadeIn.swift` | The `.fadeIn(delay:)` modifier used for text that fades in when its page appears (instant with Reduce Motion), and `FadeStyle`, the single place that sets the fade's duration and curve. |
+| `Shared/ImageFromData.swift` | `Image(imageData:)`, which makes a SwiftUI image from stored photo data (a small use of UIKit, since SwiftUI cannot do this itself). |
 | `Onboarding/MeasurementsStepView.swift` | Measurements step: one `MeasurementField` per remaining measurement (everything except height). Units come from the Units step and fit preference has its own step. The text explains that Skip continues without an avatar and measurements can be added later. Bra size is not here yet. |
 | `RootTabView.swift` | Root `TabView` with three tabs: Wardrobe, Outfits and Settings. Each tab has its own `NavigationStack`, so navigation history is kept per tab. |
 | `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. `deleteAllData(in:)` deletes every record of every registered model, so "Delete all my data" automatically covers new models once they are registered. |
@@ -73,6 +75,8 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 | `Avatar/AvatarView.swift` | **Placeholder art.** Draws the whole figure in layers from `AvatarLayout`: tapered trouser legs with shoes, pelvis, neck, grey t-shirt, arms with sleeves, then the head. A `neutral` style draws a faceless grey figure for the avatar choice. It takes a pose, and an optional selfie to show as the head. Replace the drawing with real art without changing how it is used. |
 | `Avatar/AvatarHead.swift` | **Placeholder art.** The head: five face shapes, eyes, three kinds of eyebrow at three heights, four noses, three ear sizes, a mouth, and eight hairstyles in the chosen colour. With a selfie it shows the photo cropped to a circle instead. |
 | `Avatar/ColorHex.swift` | `Color(hex:)`, used to turn the palette values into colours. |
+| `Avatar/AvatarBust.swift` | The avatar's head and upper body only (the top third of the figure, clipped), for previews where the face matters. |
+| `Avatar/SkinTonePicker.swift` | The ten skin tone swatches in a grid with a selection ring and the chosen tone's name. Used by onboarding and, later, Settings. |
 | `Avatar/AvatarGallery.swift` | Previews only: bodies and skin tones, and a walk cycle. |
 | `Services/ImageStore.swift` | Where photos live. The `ImageStoring` protocol saves image data and returns a new id, loads, deletes by id, and deletes everything. `FileImageStore` keeps files in Application Support/FitCheck/Images (protected until first unlock), and `InMemoryImageStore` is for tests and Previews. The current store is available through the `imageStore` environment value. Models store only the ids. |
 | `Models/BodyFormat.swift` | Pure, `nonisolated` display text for the Settings screen: height (whole cm, or feet and inches), weight (kg or lbs) and lengths (at most one decimal, locale-aware, cm or in). |
@@ -188,8 +192,9 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 - Working through the avatar setup (M1b to M1d) on assumed answers, listed in [QUESTIONS.md](QUESTIONS.md). Added the data for it: ten skin tones, the face option lists, a tolerant `FaceCustomisation`, and the face fields on `BodyProfile`. Tests pass.
 - Drew the placeholder avatar: a layered figure with two body shapes, ten skin tones, the base outfit, a head with customisable face parts and hair, and standing and walking poses. Looked at it in the simulator and tuned the proportions. Tests pass.
 - Added the image store (files by id in Application Support, plus an in-memory version), ready for the selfie. Tests pass.
-- Reworked the onboarding steps for the face paths (`OnboardingFlow`), added the face choice and ready pages, and the face fields on the draft and saved profile. The selfie, face customiser, skin tone and finale pages are still placeholders (titles only). Tests pass.
-- Still to do: those pages, the selfie, the finale and Home, and Avatar settings.
+- Reworked the onboarding steps for the face paths (`OnboardingFlow`), added the face choice and ready pages, and the face fields on the draft and saved profile. The selfie, face customiser and finale pages are still placeholders (titles only). Tests pass.
+- Added the skin tone page and the reusable skin tone picker and head-and-shoulders preview. Looked at it in the simulator.
+- Still to do: the selfie, customiser and finale pages, the selfie, the finale and Home, and Avatar settings.
 
 ### M0: Foundation (2026-10-06)
 - Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.
