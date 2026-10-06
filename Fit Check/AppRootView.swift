@@ -5,11 +5,16 @@ struct AppRootView: View {
     @Query private var profiles: [BodyProfile]
 
     var body: some View {
-        if profiles.isEmpty {
-            OnboardingView()
-        } else {
-            RootTabView()
+        ZStack {
+            if profiles.isEmpty {
+                OnboardingView()
+                    .transition(.opacity)
+            } else {
+                RootTabView()
+                    .transition(.opacity)
+            }
         }
+        .animation(.easeInOut(duration: 1.0), value: profiles.isEmpty)
     }
 }
 

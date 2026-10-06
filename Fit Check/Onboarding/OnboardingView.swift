@@ -9,6 +9,7 @@ struct OnboardingView: View {
     @State private var draft = OnboardingDraft()
     @State private var goingBack = false
     @State private var finished = false
+    @State private var instantSwitch = false
 
     init(initialStep: OnboardingStep = .welcome) {
         _step = State(initialValue: initialStep)
@@ -72,9 +73,11 @@ struct OnboardingView: View {
         case .ready:
             ReadyStepView()
         case .finale:
-            Text(step.title)
-                .font(.largeTitle.bold())
-                .task { finish() }
+            FinaleStepView(
+                appearance: draft.appearance,
+                facePhoto: draft.selfieImage,
+                onFinished: { finish() }
+            )
         }
     }
 
@@ -84,7 +87,7 @@ struct OnboardingView: View {
 
     private var bottomBar: some View {
         HStack {
-            if let previous = draft.flow.previous(before: step) {
+            if step != .finale, let previous = draft.flow.previous(before: step) {
                 Button {
                     go(to: previous, backwards: true)
                 } label: {
@@ -114,6 +117,9 @@ struct OnboardingView: View {
     }
 
     private var pageTransition: AnyTransition {
+        if instantSwitch {
+            return .identity
+        }
         if reduceMotion {
             return .opacity
         }
@@ -125,6 +131,7 @@ struct OnboardingView: View {
 
     private func go(to target: OnboardingStep, backwards: Bool) {
         goingBack = backwards
+        instantSwitch = target == .finale
         Task {
             withAnimation(.easeInOut(duration: 0.45)) {
                 step = target
