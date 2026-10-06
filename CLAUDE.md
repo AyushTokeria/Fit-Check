@@ -42,17 +42,17 @@ Build for simulator:
 
 ```sh
 xcodebuild -project "Fit Check.xcodeproj" -scheme "Fit Check" \
-  -destination "platform=iOS Simulator,name=iPhone 18 Pro" build
+  -destination "platform=iOS Simulator,name=iPhone 18 Pro Max" build
 ```
 
 Run tests:
 
 ```sh
 xcodebuild -project "Fit Check.xcodeproj" -scheme "Fit Check" \
-  -destination "platform=iOS Simulator,name=iPhone 18 Pro" test
+  -destination "platform=iOS Simulator,name=iPhone 18 Pro Max" test
 ```
 
-`iPhone 18 Pro` is an iOS 27.0 simulator available on this machine (`xcrun simctl list devices available`). If it's missing on another machine, substitute any available iOS 27.0+ simulator name.
+`iPhone 18 Pro Max` is an iOS 27.0 simulator available on this machine (`xcrun simctl list devices available`). If it's missing on another machine, substitute any available iOS 27.0+ simulator name.
 
 **Claude must run both the build and test commands after making changes, and fix any resulting errors, before considering a task finished.**
 
