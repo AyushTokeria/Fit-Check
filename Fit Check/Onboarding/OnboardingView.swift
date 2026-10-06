@@ -14,9 +14,9 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            ProgressView(value: step.progress ?? 0)
-                .opacity(step.progress == nil ? 0 : 1)
-                .animation(.easeInOut, value: step.progress == nil)
+            ProgressView(value: progress ?? 0)
+                .opacity(progress == nil ? 0 : 1)
+                .animation(.easeInOut, value: progress == nil)
             ZStack {
                 content
                     .id(step)
@@ -58,15 +58,27 @@ struct OnboardingView: View {
             MeasurementsStepView(draft: draft)
         case .fitPreference:
             FitPreferenceStepView(draft: draft)
-        case .facePhoto, .avatarPreview:
+        case .faceChoice:
+            FaceChoiceStepView(draft: draft, onChosen: advance)
+        case .selfie, .faceCustomiser, .skinTone:
             Text(step.title)
                 .font(.largeTitle.bold())
+        case .ready:
+            ReadyStepView()
+        case .finale:
+            Text(step.title)
+                .font(.largeTitle.bold())
+                .task { finish() }
         }
+    }
+
+    private var progress: Double? {
+        draft.flow.progress(for: step)
     }
 
     private var bottomBar: some View {
         HStack {
-            if let previous = step.previous {
+            if let previous = draft.flow.previous(before: step) {
                 Button {
                     go(to: previous, backwards: true)
                 } label: {
@@ -87,7 +99,7 @@ struct OnboardingView: View {
                     Button("Skip", action: skip)
                         .buttonStyle(.bordered)
                 }
-                Button(step.isLast ? "Finish" : "Next", action: advance)
+                Button("Next", action: advance)
                     .buttonStyle(.borderedProminent)
                     .disabled(!draft.canAdvance(from: step))
             }
@@ -115,7 +127,7 @@ struct OnboardingView: View {
     }
 
     private func advance() {
-        if let next = step.next {
+        if let next = draft.flow.next(after: step) {
             go(to: next, backwards: false)
         } else {
             finish()
@@ -125,7 +137,7 @@ struct OnboardingView: View {
     private func skip() {
         if step.skipFinishesOnboarding {
             finish(skippingMeasurements: true)
-        } else if let next = step.next {
+        } else if let next = draft.flow.next(after: step) {
             go(to: next, backwards: false)
         }
     }

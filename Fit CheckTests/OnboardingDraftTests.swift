@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 @testable import Fit_Check
 
@@ -29,8 +30,10 @@ struct OnboardingDraftTests {
         #expect(draft.canAdvance(from: .welcome))
         #expect(draft.canAdvance(from: .tagline))
         #expect(draft.canAdvance(from: .personalise))
-        #expect(draft.canAdvance(from: .facePhoto))
-        #expect(draft.canAdvance(from: .avatarPreview))
+        #expect(draft.canAdvance(from: .faceCustomiser))
+        #expect(draft.canAdvance(from: .skinTone))
+        #expect(draft.canAdvance(from: .ready))
+        #expect(draft.canAdvance(from: .finale))
     }
 
     @Test func displayNamesAreNonEmptyAndUnique() {
@@ -232,6 +235,85 @@ struct OnboardingDraftTests {
         let profile = try #require(filledDraft().makeProfile())
         #expect(profile.hasBodyMeasurements)
         #expect(profile.waistCm == 82)
+    }
+
+    @Test func theFaceChoiceNeedsAnAnswerAndTheSelfieNeedsAPhoto() {
+        let draft = OnboardingDraft()
+        #expect(!draft.canAdvance(from: .faceChoice))
+        draft.faceSource = .selfie
+        #expect(draft.canAdvance(from: .faceChoice))
+        #expect(!draft.canAdvance(from: .selfie))
+        draft.selfieData = Data([1, 2, 3])
+        #expect(draft.canAdvance(from: .selfie))
+    }
+
+    @Test func theFlowFollowsTheFaceChoice() {
+        let draft = OnboardingDraft()
+        #expect(draft.flow.next(after: .faceChoice) == nil)
+        draft.faceSource = .custom
+        #expect(draft.flow.next(after: .faceChoice) == .faceCustomiser)
+        draft.faceSource = .selfie
+        #expect(draft.flow.next(after: .faceChoice) == .selfie)
+    }
+
+    @Test func theLookStartsWithTheDefaults() {
+        let draft = OnboardingDraft()
+        #expect(draft.face == FaceCustomisation())
+        #expect(draft.skinTone == SkinTone.default)
+        #expect(draft.faceSource == nil)
+        #expect(draft.selfieData == nil)
+    }
+
+    @Test func aDesignedFaceIsSavedWithItsSkinTone() throws {
+        let draft = filledDraft()
+        draft.faceSource = .custom
+        draft.face.hairStyle = .bun
+        draft.face.eyeColour = .green
+        draft.skinTone = SkinTone.all[7]
+        let profile = try #require(draft.makeProfile())
+        #expect(profile.faceSource == .custom)
+        #expect(profile.faceCustomisation?.hairStyle == .bun)
+        #expect(profile.faceCustomisation?.eyeColour == .green)
+        #expect(profile.skinToneID == "tone8")
+        #expect(profile.facePhotoID == nil)
+    }
+
+    @Test func aSelfieIsSavedAsItsPhotoIDWithoutACustomisation() throws {
+        let draft = filledDraft()
+        draft.faceSource = .selfie
+        draft.skinTone = SkinTone.all[2]
+        let id = UUID()
+        let profile = try #require(draft.makeProfile(selfiePhotoID: id))
+        #expect(profile.faceSource == .selfie)
+        #expect(profile.facePhotoID == id)
+        #expect(profile.faceCustomisation == nil)
+        #expect(profile.skinToneID == "tone3")
+    }
+
+    @Test func aDesignedFaceIgnoresAnyPhotoID() throws {
+        let draft = filledDraft()
+        draft.faceSource = .custom
+        let profile = try #require(draft.makeProfile(selfiePhotoID: UUID()))
+        #expect(profile.facePhotoID == nil)
+    }
+
+    @Test func skippingMeasurementsSavesNoFaceOrSkinTone() throws {
+        let draft = OnboardingDraft()
+        draft.region = .uk
+        draft.bodyType = .fem
+        draft.faceSource = .custom
+        draft.skinTone = SkinTone.all[5]
+        let profile = try #require(draft.makeProfile(skippingMeasurements: true, selfiePhotoID: UUID()))
+        #expect(profile.faceSource == nil)
+        #expect(profile.faceCustomisation == nil)
+        #expect(profile.facePhotoID == nil)
+        #expect(profile.skinToneID == nil)
+    }
+
+    @Test func withoutAFaceChoiceNoSkinToneIsSaved() throws {
+        let profile = try #require(filledDraft().makeProfile())
+        #expect(profile.faceSource == nil)
+        #expect(profile.skinToneID == nil)
     }
 
 }

@@ -8,6 +8,10 @@ final class OnboardingDraft {
     var fitPreference = FitPreference.regular
     var heightCm = 170.0
     var weightKg = 70.0
+    var faceSource: FaceSource?
+    var face = FaceCustomisation()
+    var skinTone = SkinTone.default
+    var selfieData: Data?
     var inputs: [MeasurementKind: String] = [:]
     private var unitsOverride: MeasurementUnits?
 
@@ -65,16 +69,23 @@ final class OnboardingDraft {
         Self.typedKinds.allSatisfy { cm(for: $0) != nil }
     }
 
+    var flow: OnboardingFlow {
+        OnboardingFlow(faceSource: faceSource)
+    }
+
     func canAdvance(from step: OnboardingStep) -> Bool {
         switch step {
         case .region: region != nil
         case .avatarChoice: bodyType != nil
         case .measurements: measurementsComplete
-        case .welcome, .tagline, .personalise, .units, .height, .weight, .fitPreference, .facePhoto, .avatarPreview: true
+        case .faceChoice: faceSource != nil
+        case .selfie: selfieData != nil
+        case .welcome, .tagline, .personalise, .units, .height, .weight, .fitPreference,
+             .faceCustomiser, .skinTone, .ready, .finale: true
         }
     }
 
-    func makeProfile(skippingMeasurements: Bool = false) -> BodyProfile? {
+    func makeProfile(skippingMeasurements: Bool = false, selfiePhotoID: UUID? = nil) -> BodyProfile? {
         guard let region, let bodyType else { return nil }
         var values: [MeasurementKind: Double] = [:]
         if !skippingMeasurements {
@@ -88,6 +99,10 @@ final class OnboardingDraft {
             bodyType: bodyType,
             preferredUnits: units,
             fitPreference: fitPreference,
+            facePhotoID: skippingMeasurements || faceSource != .selfie ? nil : selfiePhotoID,
+            faceSource: skippingMeasurements ? nil : faceSource,
+            faceCustomisation: skippingMeasurements || faceSource != .custom ? nil : face,
+            skinToneID: skippingMeasurements || faceSource == nil ? nil : skinTone.id,
             heightCm: heightCm,
             weightKg: weightKg,
             shouldersCm: values[.shoulders],
