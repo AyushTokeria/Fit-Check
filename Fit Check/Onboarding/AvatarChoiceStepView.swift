@@ -37,11 +37,15 @@ struct AvatarChoiceStepView: View {
             draft.bodyType = bodyType
             onChosen()
         } label: {
-            Text(bodyType.displayName)
-                .font(.title3.weight(.semibold))
-                .frame(maxWidth: .infinity)
-                .frame(height: 260)
-                .background(.quaternary, in: .rect(cornerRadius: 20))
+            VStack(spacing: 12) {
+                AvatarView(appearance: AvatarAppearance(bodyType: bodyType), style: .neutral)
+                    .frame(height: 280)
+                Text(bodyType.displayName)
+                    .font(.title3.weight(.semibold))
+            }
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity)
+            .background(.quaternary, in: .rect(cornerRadius: 20))
                 .overlay {
                     if draft.bodyType == bodyType {
                         RoundedRectangle(cornerRadius: 20).stroke(.tint, lineWidth: 2)
