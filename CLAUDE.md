@@ -54,7 +54,7 @@ xcodebuild -project "Fit Check.xcodeproj" -scheme "Fit Check" \
 
 ## Coding conventions
 
-- SwiftUI only — conform views to `View`, build UI in `body`. No UIKit unless a SwiftUI gap requires it.
+- SwiftUI only — conform views to `View`, build UI in `body`. No UIKit unless a SwiftUI gap requires it. The current exceptions are the front camera (`CameraPicker`, `CameraAccessLive`, `SelfieProcessor`) and turning stored photo data into an `Image` (`Image(imageData:)`).
 - Use Swift concurrency (`async`/`await`, actors) for asynchronous work. Do not use Combine.
 - The project uses Swift 5 language mode with approachable concurrency defaults: code is `MainActor`-isolated by default, so UI-facing types are main-actor-isolated unless stated otherwise. Mark non-UI work (networking, parsing, heavy computation) `nonisolated`, and use `@concurrent` on async functions that must run off the main actor. Never put slow work on the main thread.
 - Naming: `PascalCase` for types, `camelCase` for properties/methods.

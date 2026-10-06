@@ -103,15 +103,17 @@ final class OnboardingDraft {
                 values[kind] = cm
             }
         }
+        let source: FaceSource? = skippingMeasurements ? nil
+            : (faceSource == .selfie && selfiePhotoID == nil ? .custom : faceSource)
         return BodyProfile(
             region: region,
             bodyType: bodyType,
             preferredUnits: units,
             fitPreference: fitPreference,
-            facePhotoID: skippingMeasurements || faceSource != .selfie ? nil : selfiePhotoID,
-            faceSource: skippingMeasurements ? nil : faceSource,
-            faceCustomisation: skippingMeasurements || faceSource != .custom ? nil : face,
-            skinToneID: skippingMeasurements || faceSource == nil ? nil : skinTone.id,
+            facePhotoID: source == .selfie ? selfiePhotoID : nil,
+            faceSource: source,
+            faceCustomisation: source == .custom ? face : nil,
+            skinToneID: source == nil ? nil : skinTone.id,
             heightCm: heightCm,
             weightKg: weightKg,
             shouldersCm: values[.shoulders],

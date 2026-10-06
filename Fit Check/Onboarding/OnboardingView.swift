@@ -3,10 +3,12 @@ import SwiftUI
 
 struct OnboardingView: View {
     @Environment(\.modelContext) private var modelContext
+    @Environment(\.imageStore) private var imageStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var step: OnboardingStep
     @State private var draft = OnboardingDraft()
     @State private var goingBack = false
+    @State private var finished = false
 
     init(initialStep: OnboardingStep = .welcome) {
         _step = State(initialValue: initialStep)
@@ -65,7 +67,7 @@ struct OnboardingView: View {
         case .faceCustomiser:
             FaceCustomiserStepView(draft: draft)
         case .selfie:
-            Text(step.title)
+            SelfieStepView(draft: draft, onDesignInstead: designInstead)
                 .font(.largeTitle.bold())
         case .ready:
             ReadyStepView()
@@ -146,8 +148,19 @@ struct OnboardingView: View {
         }
     }
 
+    private func designInstead() {
+        draft.faceSource = .custom
+        go(to: .faceCustomiser, backwards: false)
+    }
+
     private func finish(skippingMeasurements: Bool = false) {
-        if let profile = draft.makeProfile(skippingMeasurements: skippingMeasurements) {
+        guard !finished else { return }
+        var photoID: UUID?
+        if !skippingMeasurements, draft.faceSource == .selfie, let data = draft.selfieData {
+            photoID = try? imageStore.save(data)
+        }
+        if let profile = draft.makeProfile(skippingMeasurements: skippingMeasurements, selfiePhotoID: photoID) {
+            finished = true
             modelContext.insert(profile)
         }
     }

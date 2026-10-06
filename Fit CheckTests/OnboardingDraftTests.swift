@@ -332,4 +332,15 @@ struct OnboardingDraftTests {
         #expect(draft.selfieImage == nil)
     }
 
+    @Test func aSelfieThatCouldNotBeStoredFallsBackToADesignedFace() throws {
+        let draft = filledDraft()
+        draft.faceSource = .selfie
+        draft.face.hairStyle = .curly
+        let profile = try #require(draft.makeProfile(selfiePhotoID: nil))
+        #expect(profile.faceSource == .custom)
+        #expect(profile.facePhotoID == nil)
+        #expect(profile.faceCustomisation?.hairStyle == .curly)
+        #expect(profile.skinToneID == draft.skinTone.id)
+    }
+
 }
