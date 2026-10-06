@@ -125,10 +125,10 @@ Every milestone ends with: build and tests passing from the CLI, Previews render
 | # | Milestone | Done when |
 |---|---|---|
 | M0 | **Foundation:** folder layout, `ModelContainer`, tab shell with placeholders, preview sample data, conventions added to CLAUDE.md, this plan committed as `docs/PLAN.md` | App launches to three tabs; an empty test suite runs. |
-| M1 | **Body profile + onboarding up to fit preference, and Settings:** model, intro pages, avatar choice (Man and Woman cards for now), units, height and weight wheels, measurement form (skippable), fit preference, first-launch gating, and a Settings screen where everything entered so far can be edited, plus delete-all-data. **Done** apart from the avatar setup in M1b to M1d | Profile persists across relaunch; validation, unit conversion and bra-size conversion are tested. |
-| M1b | **Avatar art and renderer** (next, after the art source is decided): the two base avatars, a base outfit, a standing pose, skin-tone recolouring, `AvatarView`; the Man and Woman cards on the avatar choice page are replaced by the avatars | The avatar renders in Previews for both bases and several skin tones; asset catalogue integrity is tested. |
-| M1c | **Face setup:** face choice page, front-camera selfie with face crop and the camera-denied fallback, the tabbed face customiser, the skin tone page, and **Settings → Avatar settings** for changing any of it | Both face paths end with a saved face; every choice persists and can be changed in Settings; customisation and crop logic are tested. Selfie checked on a physical iPhone. |
-| M1d | **Finale and Home:** the "ready" page, the walk-on animation in front of the words, the fade to Home, and the Home tab with the avatar standing | Tapping the screen plays the walk once and lands on Home; Home shows the standing avatar; wardrobe-only users see the invitation instead. |
+| M1 | **Body profile, onboarding and Settings (done):** model, intro pages, avatar choice (Man and Woman cards for now), units, height and weight wheels, measurement form (skippable), fit preference, first-launch gating, and a Settings screen where everything entered so far can be edited, plus delete-all-data. The avatar setup is in M1b to M1d below | Profile persists across relaunch; validation, unit conversion and bra-size conversion are tested. |
+| M1b | **Avatar art and renderer (built with placeholder art drawn in SwiftUI; real art to replace it):** the two base avatars, a base outfit, a standing pose, skin-tone recolouring, `AvatarView`; the Man and Woman cards on the avatar choice page are replaced by the avatars | The avatar renders in Previews for both bases and several skin tones; asset catalogue integrity is tested. |
+| M1c | **Face setup (built):** face choice page, front-camera selfie with face crop and the camera-denied fallback, the tabbed face customiser, the skin tone page, and **Settings → Avatar settings** for changing any of it | Both face paths end with a saved face; every choice persists and can be changed in Settings; customisation and crop logic are tested. Selfie checked on a physical iPhone. |
+| M1d | **Finale and Home (built):** the "ready" page, the walk-on animation in front of the words, the fade to Home, and the Home tab with the avatar standing | Tapping the screen plays the walk once and lands on Home; Home shows the standing avatar; wardrobe-only users see the invitation instead. |
 | M2 | **Wardrobe core (manual path):** `Garment`, `ImageStore`, camera/PhotosUI, manual tag form, grid, detail, edit, delete | Can add, edit and delete items with photos; persistence is tested. |
 | M3 | **Filters + colour:** filter bar, `ColourExtractor`, brand list | Filters combine correctly (tested); colours are auto-filled. |
 | M4 | **Background removal:** Vision cutout in the add flow, with the original image as fallback | Cutouts appear in the grid; the UI stays responsive while processing. |
@@ -164,7 +164,7 @@ Every milestone ends with: build and tests passing from the CLI, Previews render
 
 ## Open questions
 
-Needed before building the avatar setup (M1b to M1d):
+The avatar setup (M1b to M1d) has been built on assumed answers to these, with placeholder art. The assumptions are recorded in [QUESTIONS.md](QUESTIONS.md) and need confirming:
 
 1. **Where does the art come from?** Commission an illustrator, license an asset pack, or use an avatar-building library or API. This needs a short research step first (licence, offline use, style, range of options, cost). Everything in M1b to M1d depends on it, including who makes the walk cycle.
 2. **Wording.** The exact text of the "ready" page, and the name for the "avatar face" option.

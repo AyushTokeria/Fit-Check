@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 
 enum AppSchema {
@@ -5,9 +6,13 @@ enum AppSchema {
         BodyProfile.self,
     ]
 
-    static func makeContainer(inMemory: Bool = false) -> ModelContainer {
+    static func makeContainer(inMemory: Bool = false, storeURL: URL? = nil) -> ModelContainer {
         let schema = Schema(models)
-        let configuration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
+        let configuration = if let storeURL {
+            ModelConfiguration(schema: schema, url: storeURL)
+        } else {
+            ModelConfiguration(schema: schema, isStoredInMemoryOnly: inMemory)
+        }
         do {
             return try ModelContainer(for: schema, configurations: [configuration])
         } catch {

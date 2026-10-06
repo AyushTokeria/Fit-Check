@@ -7,10 +7,10 @@ This file records what has actually been built: how the code is organised, what 
 | Milestone | Status | Date |
 |---|---|---|
 | M0 Foundation | Done | 2026-10-06 |
-| M1 Body profile + onboarding up to fit preference, and Settings | Done (apart from the avatar setup below) | 2026-10-06 |
-| M1b Avatar art and renderer | Planned (waiting on the art source decision) | |
-| M1c Face setup (selfie, face customiser, skin tone, Avatar settings) | Planned | |
-| M1d Finale and Home | Planned | |
+| M1 Body profile, onboarding and Settings | Done | 2026-10-06 |
+| M1b Avatar art and renderer | Done, with placeholder art drawn in SwiftUI (to be replaced) | 2026-10-06 |
+| M1c Face setup (selfie, face customiser, skin tone, Avatar settings) | Done (selfie checked on the simulator only) | 2026-10-06 |
+| M1d Finale and Home | Done (timing and feel not checked by hand) | 2026-10-06 |
 | M2 Wardrobe core | Not started | |
 | M3 Filters + colour | Not started | |
 | M4 Background removal | Not started | |
@@ -66,7 +66,7 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 | `Shared/ImageFromData.swift` | `Image(imageData:)`, which makes a SwiftUI image from stored photo data (a small use of UIKit, since SwiftUI cannot do this itself). |
 | `Onboarding/MeasurementsStepView.swift` | Measurements step: one `MeasurementField` per remaining measurement (everything except height). Units come from the Units step and fit preference has its own step. The text explains that Skip continues without an avatar and measurements can be added later. Bra size is not here yet. |
 | `RootTabView.swift` | Root `TabView` with four tabs: Home, Wardrobe, Outfits and Settings (`AppTab`), opening on Home. Each tab has its own `NavigationStack`. Home can switch to Settings. |
-| `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. `deleteAllData(in:)` deletes every record of every registered model, so "Delete all my data" automatically covers new models once they are registered. |
+| `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. `deleteAllData(in:)` deletes every record of every registered model, so "Delete all my data" automatically covers new models once they are registered. `makeContainer(storeURL:)` opens a store at a given file, which the tests use to prove a profile survives closing and reopening. |
 | `Models/ProfileTypes.swift` | Small enums used by the profile: `Region` (UK/US, with `displayName` and `defaultUnits`), `BodyType` (masc/fem; `displayName` is Man/Woman, used only by the placeholder avatar cards), `FitPreference` (slim/regular/relaxed) and `MeasurementUnits` (metric/imperial, with a display name and symbol). `FitPreference` also has display names. `Region.braSystem` maps UK to the UK bra system and US to the US one |
 | `Models/Measurement.swift` | Pure, `nonisolated` helpers. `MeasurementKind` lists the eight body measurements with a display name, their plausible range in cm, an `isValid(cm:)` check, the range in display units, and `parse(_:units:)`, which turns typed text (commas allowed) into cm or a `MeasurementInputError` (empty, not a number, out of range). `LengthConversion` converts between cm and inches and between stored cm and a display value in the user's units. `bodyKinds` lists the seven measurements other than height, `message(for:units:)` gives the error text and `inputText(cm:units:)` gives the text shown in a field (at most one decimal) |
 | `Models/BraSize.swift` | `BraSystem` (UK/US) and `BraSize` (band, cup, system, stored as the user entered it). Cup letters convert through an explicit lookup table, never string math. `converted(to:)` returns nil for an invalid size. Valid bands are 28-48. `displayText` gives e.g. `34DD (UK)`. |
@@ -130,6 +130,7 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 | `FaceCustomiserTabTests.swift` | Every control lives on exactly one tab, every tab has controls, titles are non-empty and unique, the tabs are Face, Hair, Eyes, Brows, Nose and Ears with the expected controls, and the colour options expose their colours. |
 | `WalkOnTimelineTests.swift` | The walk starts small and far and ends at full size in its final place, grows and comes down steadily, walks until it arrives and then stands, the legs are at rest at the start and just before arriving, the walk takes whole steps, the timeline is clamped, it finishes after the hold, and the walk lasts four seconds. Also the order of the four tabs. |
 | `AvatarSettingsTests.swift` | The face edit plan in every case, designing a face clearing the selfie photo id, a new selfie keeping an earlier design, going back to the stored selfie, changing the base avatar, the readable face source names, and the selfie loading from the store only when the face is a selfie and the image is valid. |
+| `PersistenceAndJourneyTests.swift` | A full profile (bra size, designed face, skin tone, photo id) surviving closing and reopening an on-disk store, a profile without measurements surviving, delete-all sticking after reopening, and whole onboarding journeys: both face paths reaching the finale with every step passable, the profile each journey produces, skipping measurements, missing measurements blocking, and changing your mind about the face. |
 | `ImageStoreTests.swift` | Saving and loading back, unique ids, unknown ids, deleting one image, deleting something that isn't there, delete-all being repeatable, the in-memory version behaving the same, and the default folder location. |
 | `SelfieTests.swift` | The camera availability rules, and the face crop: a square around a centred face, bigger than the face, containing a face away from the edges, nudged up, clamped at every edge, never bigger than the image, valid for every position and size in both orientations, and the fallback crop. |
 | `MeasurementTests.swift` | Text parsing (metric, imperial, commas, whitespace, empty, non-numeric, nan/inf, out of range), display ranges, range sanity, inclusive bounds, rejection of zero, negative, huge and NaN values, cm/inch conversion in both directions, round trip, and display values per unit system. Error messages, input text and its round trip, and the list of body kinds |
@@ -223,7 +224,8 @@ Things we have agreed to come back to. Add to this list as new ideas come up.
 - Added the selfie: front-camera capture, face detection and crop, saving through the image store, and the camera permission text in the project settings. Looked at the page in the simulator (which has no camera, so the unavailable state). A selfie that can't be stored falls back to a designed face. Not testable here: taking a real selfie, which needs a physical iPhone.
 - Added the finale and Home: the ready page, the walk-on in front of the words, the crossfade to a Home tab showing the standing avatar, a fourth tab, and a message for people with no avatar. Looked at the walk-on frames and both Home states in the simulator. Not checked by hand: the real timing, feel and crossfade of the walk-on.
 - Added Avatar settings in Settings (base avatar, face, skin tone) with the face editing reusing the selfie capture and the customiser, and "Delete all my data" now also deletes stored photos. Looked at the Settings list and the Face sheet in the simulator.
-- Still to do: the selfie, the finale and Home, and Avatar settings.
+- **M1 is complete.** Added the on-disk persistence tests and the whole-journey tests for both face paths. Everything remaining is listed under Future modifications, and the assumptions I made are in [QUESTIONS.md](QUESTIONS.md).
+- Still to do (all optional polish, see Future modifications): the selfie, the finale and Home, and Avatar settings.
 
 ### M0: Foundation (2026-10-06)
 - Moved the product plan to `docs/PLAN.md`. Filled in the Purpose section, project structure and architecture conventions in `CLAUDE.md`, and added a description to `README.md`.

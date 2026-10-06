@@ -15,15 +15,19 @@ Fit Check/                     # App target source (folder-referenced — new fi
   Assets.xcassets/             # are picked up by Xcode automatically, no project.pbxproj edits needed)
   Fit_CheckApp.swift           # @main App entry point, attaches the ModelContainer
   RootTabView.swift            # Tab shell: Wardrobe | Outfits | Profile
-  Models/                      # SwiftData @Models + AppSchema (model registry, container factory)
-  Wardrobe/  Outfits/  Settings/  # Feature folders (more appear per milestone, see docs/PLAN.md)
-  Shared/                      # Cross-feature views and helpers, incl. SampleData preview modifier
+  Models/                      # SwiftData @Models + AppSchema (model registry, container factory), value types
+  Onboarding/  Home/  Wardrobe/  Outfits/  Settings/   # Feature folders (Wardrobe and Outfits are placeholders so far)
+  Avatar/                      # Placeholder avatar art, layout, poses, face customiser, skin tones, walk-on timeline
+  Selfie/                      # Front-camera capture, face crop, camera availability
+  Services/                    # Protocol-based services (image store)
+  Shared/                      # Cross-feature views and helpers (wheels, fade-in, preview data)
 Fit CheckTests/                # Unit test target (Swift Testing), hosted in the app
 Fit Check.xcodeproj/
   project.pbxproj
   xcshareddata/xcschemes/Fit Check.xcscheme   # shared scheme, committed to git
 docs/PLAN.md                   # Product and build plan (what we intend to build)
 docs/DEVELOPMENT.md            # Development log (what has been built, decisions, gotchas)
+docs/QUESTIONS.md              # Decisions that need the owner, with the answer assumed meanwhile
 README.md
 CLAUDE.md
 ```
