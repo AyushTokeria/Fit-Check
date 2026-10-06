@@ -6,6 +6,7 @@ struct FaceCustomiserView: View {
     let skinTone: SkinTone
 
     @State private var tab = FaceCustomiserTab.face
+    @Environment(\.spelling) private var spelling
 
     var body: some View {
         VStack(spacing: 12) {
@@ -18,7 +19,7 @@ struct FaceCustomiserView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     ForEach(tab.controls) { control in
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(control.title)
+                            Text(control.title(for: spelling))
                                 .font(.headline)
                             controlView(control)
                         }

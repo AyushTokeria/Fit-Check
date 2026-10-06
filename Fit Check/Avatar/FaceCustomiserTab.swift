@@ -11,15 +11,15 @@ nonisolated enum FaceControl: CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: String {
+    func title(for spelling: Spelling) -> String {
         switch self {
         case .faceShape: "Face shape"
         case .hairStyle: "Hair style"
-        case .hairColour: "Hair colour"
-        case .eyeColour: "Eye colour"
+        case .hairColour: "Hair \(spelling.colour)"
+        case .eyeColour: "Eye \(spelling.colour)"
         case .eyebrowStyle: "Eyebrow style"
         case .eyebrowPosition: "Eyebrow position"
-        case .eyebrowColour: "Eyebrow colour"
+        case .eyebrowColour: "Eyebrow \(spelling.colour)"
         case .noseStyle: "Nose"
         case .earStyle: "Ears"
         }

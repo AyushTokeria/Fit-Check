@@ -24,6 +24,7 @@ private struct SettingsForm: View {
     @Bindable var profile: BodyProfile
     @Environment(\.modelContext) private var modelContext
     @Environment(\.imageStore) private var imageStore
+    @Environment(\.spelling) private var spelling
     @State private var confirmingDelete = false
     @State private var deleteFailed = false
     @State private var editing: EditableField?
@@ -83,7 +84,7 @@ private struct SettingsForm: View {
                     )
                 }
             }
-            Section("Additional personalization") {
+            Section("Additional \(spelling.personalization)") {
                 editableRow("Bra size", profile.braSize?.displayText, field: .braSize)
             }
             Section {

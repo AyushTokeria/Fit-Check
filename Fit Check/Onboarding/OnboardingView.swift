@@ -30,6 +30,7 @@ struct OnboardingView: View {
             bottomBar
         }
         .padding()
+        .environment(\.spelling, Spelling(region: draft.region))
         .contentShape(Rectangle())
         .onTapGesture {
             if step.navigation == .tapAnywhere {

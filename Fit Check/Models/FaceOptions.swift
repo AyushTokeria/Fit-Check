@@ -1,10 +1,15 @@
 nonisolated protocol FaceOption: RawRepresentable, CaseIterable, Identifiable, Codable, Hashable where RawValue == String {
     static var fallback: Self { get }
     var displayName: String { get }
+    func displayName(for spelling: Spelling) -> String
 }
 
 extension FaceOption {
     var id: String { rawValue }
+
+    func displayName(for spelling: Spelling) -> String {
+        displayName
+    }
 }
 
 nonisolated protocol ColourFaceOption: FaceOption {
@@ -70,6 +75,10 @@ nonisolated enum HairColour: String, FaceOption {
         }
     }
 
+    func displayName(for spelling: Spelling) -> String {
+        self == .grey ? spelling.grey : displayName
+    }
+
     var hex: UInt32 {
         switch self {
         case .black: 0x1C1A1A
@@ -102,6 +111,10 @@ nonisolated enum EyeColour: String, FaceOption {
         case .blue: "Blue"
         case .grey: "Grey"
         }
+    }
+
+    func displayName(for spelling: Spelling) -> String {
+        self == .grey ? spelling.grey : displayName
     }
 
     var hex: UInt32 {

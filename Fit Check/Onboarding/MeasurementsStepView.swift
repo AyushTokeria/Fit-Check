@@ -2,6 +2,7 @@ import SwiftUI
 
 struct MeasurementsStepView: View {
     @Bindable var draft: OnboardingDraft
+    @Environment(\.spelling) private var spelling
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
@@ -22,7 +23,7 @@ struct MeasurementsStepView: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            Text("Even more personalized measurements, like bra size, can be added later in Settings.")
+            Text("Even more \(spelling.personalized) measurements, like bra size, can be added later in Settings.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .opacity(0.7)

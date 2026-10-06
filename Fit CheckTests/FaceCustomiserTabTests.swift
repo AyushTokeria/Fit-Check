@@ -17,7 +17,7 @@ struct FaceCustomiserTabTests {
 
     @Test func titlesAreNonEmptyAndUnique() {
         let tabs = FaceCustomiserTab.allCases.map(\.title)
-        let controls = FaceControl.allCases.map(\.title)
+        let controls = FaceControl.allCases.map { $0.title(for: Spelling(variant: .us)) }
         #expect(tabs.allSatisfy { !$0.isEmpty } && Set(tabs).count == tabs.count)
         #expect(controls.allSatisfy { !$0.isEmpty } && Set(controls).count == controls.count)
     }

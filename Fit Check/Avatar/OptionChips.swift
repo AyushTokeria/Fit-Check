@@ -2,6 +2,7 @@ import SwiftUI
 
 struct OptionChips<Option: FaceOption>: View {
     @Binding var selection: Option
+    @Environment(\.spelling) private var spelling
 
     private let columns = [GridItem(.adaptive(minimum: 84), spacing: 8)]
 
@@ -11,7 +12,7 @@ struct OptionChips<Option: FaceOption>: View {
                 Button {
                     selection = option
                 } label: {
-                    Text(option.displayName)
+                    Text(option.displayName(for: spelling))
                         .font(.subheadline.weight(.medium))
                         .padding(.vertical, 8)
                         .frame(maxWidth: .infinity)
@@ -34,6 +35,7 @@ struct OptionChips<Option: FaceOption>: View {
 
 struct ColourSwatches<Option: ColourFaceOption>: View {
     @Binding var selection: Option
+    @Environment(\.spelling) private var spelling
 
     private let columns = [GridItem(.adaptive(minimum: 44), spacing: 10)]
 
@@ -55,7 +57,7 @@ struct ColourSwatches<Option: ColourFaceOption>: View {
                         }
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel(option.displayName)
+                .accessibilityLabel(option.displayName(for: spelling))
                 .accessibilityAddTraits(selection == option ? .isSelected : [])
             }
         }

@@ -15,6 +15,7 @@ struct AppRootView: View {
             }
         }
         .animation(.easeInOut(duration: 1.0), value: profiles.isEmpty)
+        .environment(\.spelling, Spelling(region: profiles.first?.region))
     }
 }
 
