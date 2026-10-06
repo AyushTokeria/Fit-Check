@@ -10,45 +10,9 @@ struct HeightStepView: View {
             Text("Scroll to set your height. An estimate is fine.")
                 .foregroundStyle(.secondary)
             Spacer()
-            HStack(spacing: 8) {
-                wheels
-            }
-            .frame(maxWidth: .infinity)
+            HeightWheels(heightCm: $draft.heightCm, units: draft.units)
             Spacer()
         }
-    }
-
-    @ViewBuilder
-    private var wheels: some View {
-        switch draft.units {
-        case .metric:
-            WheelPicker(
-                values: Array(HeightWheel.centimetres),
-                selection: $draft.heightWholeCm,
-                accessibilityTitle: "Height in centimetres"
-            )
-            unitLabel("cm")
-        case .imperial:
-            WheelPicker(
-                values: Array(HeightWheel.feet),
-                selection: $draft.heightFeet,
-                accessibilityTitle: "Feet"
-            )
-            unitLabel("ft")
-            WheelPicker(
-                values: Array(HeightWheel.inches(forFeet: draft.heightFeet)),
-                selection: $draft.heightInches,
-                accessibilityTitle: "Inches"
-            )
-            .id(draft.heightFeet)
-            unitLabel("in")
-        }
-    }
-
-    private func unitLabel(_ text: String) -> some View {
-        Text(text)
-            .font(.title3)
-            .foregroundStyle(.secondary)
     }
 }
 

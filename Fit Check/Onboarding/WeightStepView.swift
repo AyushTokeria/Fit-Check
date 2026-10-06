@@ -10,38 +10,9 @@ struct WeightStepView: View {
             Text("Scroll to set your weight. An estimate is fine.")
                 .foregroundStyle(.secondary)
             Spacer()
-            HStack(spacing: 8) {
-                wheel
-            }
-            .frame(maxWidth: .infinity)
+            WeightWheels(weightKg: $draft.weightKg, units: draft.units)
             Spacer()
         }
-    }
-
-    @ViewBuilder
-    private var wheel: some View {
-        switch draft.units {
-        case .metric:
-            WheelPicker(
-                values: Array(WeightWheel.kilograms),
-                selection: $draft.weightWholeKg,
-                accessibilityTitle: "Weight in kilograms"
-            )
-            unitLabel("kg")
-        case .imperial:
-            WheelPicker(
-                values: Array(WeightWheel.pounds),
-                selection: $draft.weightWholePounds,
-                accessibilityTitle: "Weight in pounds"
-            )
-            unitLabel("lbs")
-        }
-    }
-
-    private func unitLabel(_ text: String) -> some View {
-        Text(text)
-            .font(.title3)
-            .foregroundStyle(.secondary)
     }
 }
 

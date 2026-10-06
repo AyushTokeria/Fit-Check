@@ -51,6 +51,14 @@ nonisolated enum HeightWheel {
         return LengthConversion.cm(fromInches: Double(feet * 12 + inches))
     }
 
+    static func cm(settingFeet feet: Int, in cm: Double) -> Double {
+        self.cm(feet: feet, inches: feetAndInches(cm: cm).inches)
+    }
+
+    static func cm(settingInches inches: Int, in cm: Double) -> Double {
+        self.cm(feet: feetAndInches(cm: cm).feet, inches: inches)
+    }
+
     private static func clamp(_ value: Int, to range: ClosedRange<Int>) -> Int {
         min(max(value, range.lowerBound), range.upperBound)
     }

@@ -20,12 +20,12 @@ final class OnboardingDraft {
 
     var heightFeet: Int {
         get { HeightWheel.feetAndInches(cm: heightCm).feet }
-        set { heightCm = HeightWheel.cm(feet: newValue, inches: heightInches) }
+        set { heightCm = HeightWheel.cm(settingFeet: newValue, in: heightCm) }
     }
 
     var heightInches: Int {
         get { HeightWheel.feetAndInches(cm: heightCm).inches }
-        set { heightCm = HeightWheel.cm(feet: heightFeet, inches: newValue) }
+        set { heightCm = HeightWheel.cm(settingInches: newValue, in: heightCm) }
     }
 
     var weightWholeKg: Int {

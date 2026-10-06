@@ -25,6 +25,14 @@ private struct ProfileForm: View {
     @Environment(\.modelContext) private var modelContext
     @State private var confirmingDelete = false
     @State private var deleteFailed = false
+    @State private var editing: EditableField?
+
+    private enum EditableField: Identifiable {
+        case height
+        case weight
+
+        var id: Self { self }
+    }
 
     var body: some View {
         Form {
@@ -46,13 +54,23 @@ private struct ProfileForm: View {
                 }
             }
             Section("Body") {
-                LabeledContent("Height", value: BodyFormat.height(cm: profile.heightCm, units: profile.preferredUnits))
-                row("Weight", profile.weightKg.map { BodyFormat.weight(kg: $0, units: profile.preferredUnits) })
+                editableRow(
+                    "Height",
+                    BodyFormat.height(cm: profile.heightCm, units: profile.preferredUnits),
+                    field: .height
+                )
+                editableRow(
+                    "Weight",
+                    profile.weightKg.map { BodyFormat.weight(kg: $0, units: profile.preferredUnits) },
+                    field: .weight
+                )
                 ForEach(OnboardingDraft.typedKinds) { kind in
                     row(kind.displayName, profile.cm(for: kind).map {
                         BodyFormat.length(cm: $0, units: profile.preferredUnits)
                     })
                 }
+            }
+            Section("Additional personalization") {
                 row("Bra size", profile.braSize?.displayText)
             }
             Section {
@@ -64,6 +82,12 @@ private struct ProfileForm: View {
         .onChange(of: profile.region) { profile.updatedAt = .now }
         .onChange(of: profile.preferredUnits) { profile.updatedAt = .now }
         .onChange(of: profile.fitPreference) { profile.updatedAt = .now }
+        .sheet(item: $editing) { field in
+            switch field {
+            case .height: HeightEditSheet(profile: profile)
+            case .weight: WeightEditSheet(profile: profile)
+            }
+        }
         .confirmationDialog("Delete all your data?", isPresented: $confirmingDelete, titleVisibility: .visible) {
             Button("Delete everything", role: .destructive, action: deleteAllData)
         } message: {
@@ -76,12 +100,33 @@ private struct ProfileForm: View {
 
     private func row(_ title: String, _ value: String?) -> some View {
         LabeledContent(title) {
-            if let value {
-                Text(value)
-            } else {
-                Text("Not set").foregroundStyle(.secondary)
-            }
+            valueText(value)
         }
+    }
+
+    private func editableRow(_ title: String, _ value: String?, field: EditableField) -> some View {
+        Button {
+            editing = field
+        } label: {
+            HStack {
+                Text(title)
+                    .foregroundStyle(.primary)
+                Spacer()
+                valueText(value)
+                Image(systemName: "chevron.right")
+                    .font(.footnote.weight(.semibold))
+                    .foregroundStyle(.tertiary)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+        .accessibilityHint("Edit \(title.lowercased())")
+    }
+
+    private func valueText(_ value: String?) -> some View {
+        Text(value ?? "Not set")
+            .foregroundStyle(.secondary)
     }
 
     private func deleteAllData() {

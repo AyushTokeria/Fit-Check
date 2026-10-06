@@ -73,4 +73,36 @@ struct DimensionsTests {
         #expect(WeightWheel.wholePounds(fromKg: 1000) == 551)
     }
 
+    @Test func settingFeetKeepsTheInchesWhenTheyStillFit() {
+        let cm = HeightWheel.cm(feet: 5, inches: 10)
+        let changed = HeightWheel.cm(settingFeet: 6, in: cm)
+        let result = HeightWheel.feetAndInches(cm: changed)
+        #expect(result.feet == 6 && result.inches == 10)
+    }
+
+    @Test func settingFeetClampsTheInchesWhenTheyNoLongerFit() {
+        let cm = HeightWheel.cm(feet: 5, inches: 10)
+        let tall = HeightWheel.feetAndInches(cm: HeightWheel.cm(settingFeet: 8, in: cm))
+        #expect(tall.feet == 8 && tall.inches == 2)
+        let short = HeightWheel.feetAndInches(cm: HeightWheel.cm(settingFeet: 2, in: cm))
+        #expect(short.feet == 2 && short.inches == 10)
+        let shortest = HeightWheel.feetAndInches(cm: HeightWheel.cm(settingFeet: 2, in: HeightWheel.cm(feet: 5, inches: 1)))
+        #expect(shortest.feet == 2 && shortest.inches == 4)
+    }
+
+    @Test func settingInchesKeepsTheFeet() {
+        let cm = HeightWheel.cm(feet: 5, inches: 10)
+        let result = HeightWheel.feetAndInches(cm: HeightWheel.cm(settingInches: 3, in: cm))
+        #expect(result.feet == 5 && result.inches == 3)
+    }
+
+    @Test func settingFeetOrInchesAlwaysGivesAValidHeight() {
+        for feet in 0...10 {
+            for inches in -2...14 {
+                #expect(MeasurementKind.height.isValid(cm: HeightWheel.cm(settingFeet: feet, in: 170)))
+                #expect(MeasurementKind.height.isValid(cm: HeightWheel.cm(settingInches: inches, in: 170)))
+            }
+        }
+    }
+
 }

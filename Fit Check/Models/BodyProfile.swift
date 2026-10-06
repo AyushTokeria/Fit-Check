@@ -64,6 +64,16 @@ final class BodyProfile {
 }
 
 extension BodyProfile {
+    func updateHeight(cm: Double) {
+        heightCm = cm
+        updatedAt = .now
+    }
+
+    func updateWeight(kg: Double) {
+        weightKg = kg
+        updatedAt = .now
+    }
+
     func cm(for kind: MeasurementKind) -> Double? {
         switch kind {
         case .height: heightCm

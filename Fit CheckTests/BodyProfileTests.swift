@@ -1,3 +1,4 @@
+import Foundation
 import SwiftData
 import Testing
 @testable import Fit_Check
@@ -94,6 +95,37 @@ struct BodyProfileTests {
         for kind in MeasurementKind.allCases {
             #expect(profile.cm(for: kind) != nil)
         }
+    }
+
+    @Test func updatingHeightStoresItAndBumpsTheTimestamp() {
+        let profile = BodyProfile.sample()
+        profile.updatedAt = .distantPast
+        profile.updateHeight(cm: 185)
+        #expect(profile.heightCm == 185)
+        #expect(profile.updatedAt > .distantPast)
+    }
+
+    @Test func updatingWeightSetsAnUnsetWeight() {
+        let profile = BodyProfile(region: .uk, bodyType: .masc, heightCm: 180)
+        #expect(profile.weightKg == nil)
+        profile.updatedAt = .distantPast
+        profile.updateWeight(kg: 82)
+        #expect(profile.weightKg == 82)
+        #expect(profile.updatedAt > .distantPast)
+    }
+
+    @Test func updatesPersistAcrossAFetch() throws {
+        let container = AppSchema.makeContainer(inMemory: true)
+        let context = container.mainContext
+        let profile = BodyProfile.sample()
+        context.insert(profile)
+        profile.updateHeight(cm: 190)
+        profile.updateWeight(kg: 90)
+        try context.save()
+
+        let loaded = try #require(try context.fetch(FetchDescriptor<BodyProfile>()).first)
+        #expect(loaded.heightCm == 190)
+        #expect(loaded.weightKg == 90)
     }
 
 }
