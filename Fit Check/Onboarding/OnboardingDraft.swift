@@ -6,8 +6,37 @@ final class OnboardingDraft {
     var region: Region?
     var bodyType: BodyType?
     var fitPreference = FitPreference.regular
+    var heightCm = 170.0
+    var weightKg = 70.0
     var inputs: [MeasurementKind: String] = [:]
     private var unitsOverride: MeasurementUnits?
+
+    static let typedKinds = MeasurementKind.allCases.filter { $0 != .height }
+
+    var heightWholeCm: Int {
+        get { HeightWheel.wholeCm(heightCm) }
+        set { heightCm = Double(newValue) }
+    }
+
+    var heightFeet: Int {
+        get { HeightWheel.feetAndInches(cm: heightCm).feet }
+        set { heightCm = HeightWheel.cm(feet: newValue, inches: heightInches) }
+    }
+
+    var heightInches: Int {
+        get { HeightWheel.feetAndInches(cm: heightCm).inches }
+        set { heightCm = HeightWheel.cm(feet: heightFeet, inches: newValue) }
+    }
+
+    var weightWholeKg: Int {
+        get { WeightWheel.wholeKg(weightKg) }
+        set { weightKg = Double(newValue) }
+    }
+
+    var weightWholePounds: Int {
+        get { WeightWheel.wholePounds(fromKg: weightKg) }
+        set { weightKg = WeightWheel.kg(fromPounds: newValue) }
+    }
 
     var units: MeasurementUnits {
         unitsOverride ?? region?.defaultUnits ?? .metric
@@ -15,7 +44,7 @@ final class OnboardingDraft {
 
     func setUnits(_ newUnits: MeasurementUnits) {
         guard newUnits != units else { return }
-        for kind in MeasurementKind.allCases {
+        for kind in Self.typedKinds {
             if let cm = cm(for: kind) {
                 let value = LengthConversion.displayValue(cm: cm, units: newUnits)
                 inputs[kind] = String(format: "%.1f", value)
@@ -33,7 +62,7 @@ final class OnboardingDraft {
     }
 
     var measurementsComplete: Bool {
-        MeasurementKind.allCases.allSatisfy { cm(for: $0) != nil }
+        Self.typedKinds.allSatisfy { cm(for: $0) != nil }
     }
 
     func canAdvance(from step: OnboardingStep) -> Bool {
@@ -41,14 +70,13 @@ final class OnboardingDraft {
         case .region: region != nil
         case .bodyType: bodyType != nil
         case .measurements: measurementsComplete
-        case .welcome, .facePhoto, .avatarPreview: true
+        case .welcome, .units, .height, .weight, .facePhoto, .avatarPreview: true
         }
     }
 
     func makeProfile() -> BodyProfile? {
         guard
             let region, let bodyType,
-            let height = cm(for: .height),
             let shoulders = cm(for: .shoulders),
             let chest = cm(for: .chest),
             let waist = cm(for: .waist),
@@ -62,7 +90,8 @@ final class OnboardingDraft {
             bodyType: bodyType,
             preferredUnits: units,
             fitPreference: fitPreference,
-            heightCm: height,
+            heightCm: heightCm,
+            weightKg: weightKg,
             shouldersCm: shoulders,
             chestCm: chest,
             waistCm: waist,

@@ -7,19 +7,11 @@ struct MeasurementsStepView: View {
         VStack(alignment: .leading, spacing: 16) {
             Text("Measurements")
                 .font(.largeTitle.bold())
-            Text("These shape your avatar. Estimates are fine, and you can change them later.")
+            Text("The rest of your body measurements shape your avatar. Estimates are fine, and you can change them later.")
                 .foregroundStyle(.secondary)
             Form {
-                Section {
-                    Picker("Units", selection: unitsBinding) {
-                        ForEach(MeasurementUnits.allCases) { units in
-                            Text(units.displayName).tag(units)
-                        }
-                    }
-                    .pickerStyle(.segmented)
-                }
                 Section("Body measurements") {
-                    ForEach(MeasurementKind.allCases) { kind in
+                    ForEach(OnboardingDraft.typedKinds) { kind in
                         row(for: kind)
                     }
                 }
@@ -34,10 +26,6 @@ struct MeasurementsStepView: View {
             }
             .scrollDismissesKeyboard(.interactively)
         }
-    }
-
-    private var unitsBinding: Binding<MeasurementUnits> {
-        Binding(get: { draft.units }, set: { draft.setUnits($0) })
     }
 
     private func row(for kind: MeasurementKind) -> some View {

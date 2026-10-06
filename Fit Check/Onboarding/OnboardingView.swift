@@ -40,8 +40,14 @@ struct OnboardingView: View {
         switch step {
         case .region:
             RegionStepView(draft: draft)
+        case .units:
+            UnitsStepView(draft: draft)
         case .bodyType:
             BodyTypeStepView(draft: draft)
+        case .height:
+            HeightStepView(draft: draft)
+        case .weight:
+            WeightStepView(draft: draft)
         case .measurements:
             MeasurementsStepView(draft: draft)
         case .welcome, .facePhoto, .avatarPreview:

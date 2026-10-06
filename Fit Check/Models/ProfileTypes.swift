@@ -57,8 +57,8 @@ enum MeasurementUnits: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .metric: "Metric (cm)"
-        case .imperial: "Imperial (in)"
+        case .metric: "Metric (cm, kg)"
+        case .imperial: "Imperial (feet and inches, lbs)"
         }
     }
 

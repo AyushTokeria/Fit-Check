@@ -41,4 +41,12 @@ struct OnboardingStepTests {
         #expect(skippable == [.facePhoto])
     }
 
+    @Test func unitsFollowRegionAndDimensionsFollowBodyType() {
+        #expect(OnboardingStep.region.next == .units)
+        #expect(OnboardingStep.units.next == .bodyType)
+        #expect(OnboardingStep.bodyType.next == .height)
+        #expect(OnboardingStep.height.next == .weight)
+        #expect(OnboardingStep.weight.next == .measurements)
+    }
+
 }

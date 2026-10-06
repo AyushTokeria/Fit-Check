@@ -43,7 +43,7 @@ struct OnboardingDraftTests {
         draft.region = .uk
         draft.bodyType = .masc
         let values: [MeasurementKind: String] = [
-            .height: "178", .shoulders: "46", .chest: "98", .waist: "82",
+            .shoulders: "46", .chest: "98", .waist: "82",
             .hips: "98", .torsoLength: "50", .inseam: "81", .thigh: "58",
         ]
         draft.inputs = values
@@ -75,9 +75,9 @@ struct OnboardingDraftTests {
     @Test func switchingUnitsConvertsExistingEntries() throws {
         let draft = filledDraft()
         draft.setUnits(.imperial)
-        #expect(draft.inputs[.height] == "70.1")
-        let cm = try #require(draft.cm(for: .height))
-        #expect(abs(cm - 178) < 0.3)
+        #expect(draft.inputs[.waist] == "32.3")
+        let cm = try #require(draft.cm(for: .waist))
+        #expect(abs(cm - 82) < 0.3)
         draft.setUnits(.metric)
         #expect(draft.units == .metric)
         #expect(draft.measurementsComplete)
@@ -107,9 +107,11 @@ struct OnboardingDraftTests {
         draft.fitPreference = .relaxed
         draft.setUnits(.imperial)
         draft.setUnits(.metric)
-        draft.inputs[.height] = "180"
+        draft.heightWholeCm = 180
+        draft.weightWholeKg = 68
         let profile = try #require(draft.makeProfile())
         #expect(profile.heightCm == 180)
+        #expect(profile.weightKg == 68)
         #expect(profile.region == .uk)
         #expect(profile.bodyType == .masc)
         #expect(profile.preferredUnits == .metric)
@@ -120,10 +122,59 @@ struct OnboardingDraftTests {
     @Test func profileKeepsCentimetresWhenEnteredInInches() throws {
         let draft = filledDraft()
         draft.setUnits(.imperial)
-        draft.inputs[.height] = "70"
+        draft.heightFeet = 5
+        draft.heightInches = 10
+        draft.weightWholePounds = 150
         let profile = try #require(draft.makeProfile())
         #expect(abs(profile.heightCm - 177.8) < 1e-9)
+        #expect(abs((profile.weightKg ?? 0) - 68.0389) < 0.001)
         #expect(profile.preferredUnits == .imperial)
+    }
+
+    @Test func heightAndWeightHaveSensibleDefaults() {
+        let draft = OnboardingDraft()
+        #expect(draft.heightWholeCm == 170)
+        #expect(draft.weightWholeKg == 70)
+        #expect(draft.canAdvance(from: .height))
+        #expect(draft.canAdvance(from: .weight))
+        #expect(draft.canAdvance(from: .units))
+    }
+
+    @Test func heightFeetAndInchesReflectTheSameHeight() {
+        let draft = OnboardingDraft()
+        draft.heightWholeCm = 178
+        #expect(draft.heightFeet == 5)
+        #expect(draft.heightInches == 10)
+    }
+
+    @Test func changingFeetKeepsInchesWithinTheAllowedRange() {
+        let draft = OnboardingDraft()
+        draft.heightFeet = 5
+        draft.heightInches = 11
+        draft.heightFeet = 8
+        #expect(draft.heightFeet == 8)
+        #expect(draft.heightInches == 2)
+        draft.heightFeet = 2
+        #expect(draft.heightFeet == 2)
+        #expect(draft.heightInches == 4)
+    }
+
+    @Test func weightKilogramsAndPoundsReflectTheSameWeight() {
+        let draft = OnboardingDraft()
+        draft.weightWholeKg = 70
+        #expect(draft.weightWholePounds == 154)
+        draft.weightWholePounds = 200
+        #expect(draft.weightWholeKg == 91)
+    }
+
+    @Test func typedMeasurementsExcludeHeight() {
+        #expect(!OnboardingDraft.typedKinds.contains(.height))
+        #expect(OnboardingDraft.typedKinds.count == MeasurementKind.allCases.count - 1)
+    }
+
+    @Test func unitsDisplayNamesDescribeBothSystems() {
+        #expect(MeasurementUnits.metric.displayName == "Metric (cm, kg)")
+        #expect(MeasurementUnits.imperial.displayName == "Imperial (feet and inches, lbs)")
     }
 
 }

@@ -24,22 +24,28 @@ This file records what has actually been built: how the code is organised, what 
 |---|---|
 | `Fit_CheckApp.swift` | `@main` entry point. Shows `RootTabView` and attaches the on-disk SwiftData container from `AppSchema.makeContainer()`. |
 | `AppRootView.swift` | First-launch gating. Queries `BodyProfile`: with none it shows `OnboardingView`, otherwise `RootTabView`. Has "First launch" and "Returning user" Previews. |
-| `Onboarding/OnboardingStep.swift` | Pure, `nonisolated` ordering of the onboarding steps (welcome, region, body type, measurements, face photo, avatar preview) with `next`, `previous`, `isFirst`, `isLast` and `isSkippable` (only the face photo). |
-| `Onboarding/OnboardingView.swift` | The onboarding container: progress bar, the current step's content and Back/Skip/Next buttons. Next is disabled until the step's answer is given. Region, body type and measurements are real screens; face photo and avatar preview still show a title placeholder. Finishing saves the user's own `BodyProfile` built by `OnboardingDraft.makeProfile()`. |
-| `Onboarding/OnboardingDraft.swift` | `@Observable` draft of the answers so far: region, body type, fit preference, units and the raw text of each measurement. Nothing is saved until the flow finishes. Units follow the region until the user picks one, and switching units converts what's already typed. `canAdvance(from:)` says whether a step's required answers are valid, and `makeProfile()` builds the final `BodyProfile` (measurements in cm), or returns nil if anything is missing. |
+| `Onboarding/OnboardingStep.swift` | Pure, `nonisolated` ordering of the onboarding steps (welcome, region, units, body type, height, weight, measurements, face photo, avatar preview) with `next`, `previous`, `isFirst`, `isLast` and `isSkippable` (only the face photo). |
+| `Onboarding/OnboardingView.swift` | The onboarding container: progress bar, the current step's content and Back/Skip/Next buttons. Next is disabled until the step's answer is given. Everything up to measurements is a real screen; face photo and avatar preview still show a title placeholder. Finishing saves the user's own `BodyProfile` built by `OnboardingDraft.makeProfile()`. |
+| `Onboarding/OnboardingDraft.swift` | `@Observable` draft of the answers so far: region, body type, fit preference, units, height and weight (stored as cm and kg, with whole-number accessors for the wheels) and the raw text of each remaining measurement. Nothing is saved until the flow finishes. Units follow the region until the user picks one, and switching units converts what's already typed. `canAdvance(from:)` says whether a step's required answers are valid, and `makeProfile()` builds the final `BodyProfile` (measurements in cm), or returns nil if anything is missing. |
 | `Onboarding/OptionList.swift` | Reusable single-choice list (tappable rows with a checkmark and a VoiceOver selected trait), used by the region and body type steps. |
 | `Onboarding/RegionStepView.swift` | Region step: United Kingdom or United States. |
+| `Onboarding/UnitsStepView.swift` | Units step: "Metric (cm, kg)" or "Imperial (feet and inches, lbs)". Preselected from the region and changeable. |
+| `Onboarding/HeightStepView.swift` | Height step: one cm wheel for metric, or two wheels (feet and inches) for imperial. The inches wheel is rebuilt when the feet change so it only offers valid values. |
+| `Onboarding/WeightStepView.swift` | Weight step: one kg wheel or one lbs wheel. |
 | `Onboarding/BodyTypeStepView.swift` | Body type step: Masculine or Feminine. |
-| `Onboarding/MeasurementsStepView.swift` | Measurements step: a metric/imperial switch, one decimal-pad field per measurement with an inline error showing the allowed range in the current units, and a slim/regular/relaxed fit picker. Bra size is not here yet. |
+| `Onboarding/MeasurementsStepView.swift` | Measurements step: one decimal-pad field per remaining measurement (everything except height) with an inline error showing the allowed range in the current units, and a slim/regular/relaxed fit picker. Units come from the Units step. Bra size is not here yet. |
 | `RootTabView.swift` | Root `TabView` with three tabs: Wardrobe, Outfits and Profile. Each tab has its own `NavigationStack`, so navigation history is kept per tab. |
 | `Models/AppSchema.swift` | The single registry of SwiftData models (`AppSchema.models`) and the factory for the `ModelContainer`. Pass `inMemory: true` for tests and Previews. If the store can't be created, it crashes with `fatalError`, because the app can't work without it. |
 | `Models/ProfileTypes.swift` | Small enums used by the profile: `Region` (UK/US, with `displayName` and `defaultUnits`), `BodyType` (masc/fem, with `displayName`), `FitPreference` (slim/regular/relaxed) and `MeasurementUnits` (metric/imperial, with a display name and symbol). `FitPreference` also has display names. |
 | `Models/Measurement.swift` | Pure, `nonisolated` helpers. `MeasurementKind` lists the eight body measurements with a display name, their plausible range in cm, an `isValid(cm:)` check, the range in display units, and `parse(_:units:)`, which turns typed text (commas allowed) into cm or a `MeasurementInputError` (empty, not a number, out of range). `LengthConversion` converts between cm and inches and between stored cm and a display value in the user's units. |
 | `Models/BraSize.swift` | `BraSystem` (UK/US) and `BraSize` (band, cup, system, stored as the user entered it). Cup letters convert through an explicit lookup table, never string math. `converted(to:)` returns nil for an invalid size. Valid bands are 28-48. |
-| `Models/BodyProfile.swift` | The SwiftData model for the user's body: region, body type, units, fit preference, optional face photo ID and eight measurements, all stored in cm. Units default from the region unless set explicitly. Also holds an optional `braSize` (intended for fem profiles). Has a `sample(...)` helper for Previews and tests. |
+| `Models/Dimensions.swift` | Pure, `nonisolated` logic behind the height and weight wheels. `HeightWheel`: whole-cm range (70-250), feet range (2-8), inches range that depends on the feet (2 ft starts at 4 in, 8 ft ends at 2 in), cm to feet/inches and back, all clamped into the valid height range. `WeightWheel`: kg range (5-250), pounds range (12-551) and conversions. `WeightConversion` holds the kg/lb factor. |
+| `Models/BodyProfile.swift` | The SwiftData model for the user's body: region, body type, units, fit preference, optional face photo ID and eight measurements, all stored in cm. Units default from the region unless set explicitly. Also holds an optional `weightKg` (optional so profiles saved before weight existed still load) and an optional `braSize` (intended for fem profiles). Has a `sample(...)` helper for Previews and tests. |
 | `Wardrobe/WardrobeView.swift` | Placeholder empty state. It becomes the garment grid in M2. |
 | `Outfits/OutfitsView.swift` | Placeholder empty state. It becomes the saved-outfits list in M7. |
 | `Profile/ProfileView.swift` | Placeholder empty state. It becomes the profile editor in M1. |
+| `Shared/WheelPicker.swift` | Reusable vertical wheel over a list of whole numbers. It is a `ScrollView` that snaps to rows, with the selection bound to the scroll position. At rest only the selected number is bright, with a faint number above and below. While touched or coasting, two numbers each side become visible and brighter; on release they fade back. Gives selection haptics and VoiceOver adjustable actions. |
+| `Shared/WheelAppearance.swift` | Pure `nonisolated` fade and scale rules for the wheel: opacity and scale as a function of distance from the centre and whether the wheel is being touched. |
 | `Shared/SampleData.swift` | A `PreviewModifier` that gives every Preview a shared in-memory container, used as `#Preview(traits: .sampleData)`. Preview data gets seeded here once models exist. |
 
 ### Test target (`Fit CheckTests/`)
@@ -47,6 +53,8 @@ This file records what has actually been built: how the code is organised, what 
 | File | What it covers |
 |---|---|
 | `OnboardingDraftTests.swift` | Region, body type and measurements steps only advance once validly answered, units follow the region until chosen, switching units converts entries and leaves invalid text alone, `makeProfile()` needs every answer and stores cm, and display names are non-empty and unique. |
+| `DimensionsTests.swift` | Height and weight wheel ranges, inches range per feet, every selectable feet/inches combination being a valid height that round-trips, clamping, and kg/lb conversion round trips. |
+| `WheelAppearanceTests.swift` | The wheel's fade rules: selected number always full, neighbours faint at rest, two numbers each side visible while touched, touching is never dimmer, opacity never rises with distance, symmetry above and below. |
 | `OnboardingStepTests.swift` | Flow starts at welcome and ends at avatar preview, previous/next edges, next and previous are inverses, walking forward visits every step once, only the face photo is skippable. |
 | `BraSizeTests.swift` | UK to US and US to UK cup conversion, round trip for every cup, same-system no-op, band unchanged, invalid sizes rejected, label, and `braSize` persisting on a profile. |
 | `MeasurementTests.swift` | Text parsing (metric, imperial, commas, whitespace, empty, non-numeric, nan/inf, out of range), display ranges, range sanity, inclusive bounds, rejection of zero, negative, huge and NaN values, cm/inch conversion in both directions, round trip, and display values per unit system. |
@@ -79,6 +87,9 @@ This file records what has actually been built: how the code is organised, what 
 
 ## Gotchas
 
+- **Wheel behaviour is mostly untested by machine:** the fade rules are unit tested and the resting layout was checked in the simulator (metric and imperial), but the scrolling, snapping and touch behaviour of `WheelPicker` can only be checked by hand.
+- **Scroll view coordinate space and content margins:** `WheelPicker` pads its content with `contentMargins` so the first and last rows can reach the centre. SwiftUI's `.scrollView` coordinate space (and the `scrollPosition` anchor) starts *below* that margin, not at the top of the view. So the position anchor is `.top` and the fade measures distance from half a row (`rowHeight / 2`), not from the view's centre. Using `.center` put the selected number two rows too low.
+
 - **Unit switch rounding:** switching units rewrites typed values to one decimal place (178 cm becomes 70.1 in), so a round trip can shift a value by a few millimetres. Imperial height is a plain inch count, not feet and inches.
 
 - **Bra cup table:** the UK/US mapping follows the common chart (UK E = US DDD, UK F = US G, UK FF = US H, UK G = US I, UK GG = US J, UK H = US K). PLAN.md's example said UK FF is roughly US G, which is one step off most charts. Charts vary by brand, so check the table against a source you trust before launch. The table is a single array in `BraSize.swift`.
@@ -95,6 +106,7 @@ This file records what has actually been built: how the code is organised, what 
 - Added first-launch gating (`AppRootView`) and a placeholder onboarding flow with tested step ordering. Finishing the placeholder saves a sample profile, which is temporary.
 - Added the real Region and Body type screens, an `OnboardingDraft` for the answers, and a reusable `OptionList`. Next is disabled until a choice is made. Tests pass.
 - Added the Measurements screen: unit switch, validated fields, fit preference. Finishing onboarding now saves the user's own profile instead of a sample. Tests pass.
+- Added Units, Height and Weight steps. Height and weight use a vertical wheel (two wheels for feet and inches) instead of typed fields. `BodyProfile` gained an optional `weightKg`. Weight and height are no longer typed. Tests pass. The wheel's touch behaviour needs checking by hand.
 - Still to do: bra size (fem only), the face photo and avatar preview screens, the profile editor, and first-launch gating.
 
 ### M0: Foundation (2026-10-06)

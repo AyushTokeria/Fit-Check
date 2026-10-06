@@ -15,6 +15,7 @@ final class BodyProfile {
     var braSize: BraSize?
 
     var heightCm: Double
+    var weightKg: Double?
     var shouldersCm: Double
     var chestCm: Double
     var waistCm: Double
@@ -31,6 +32,7 @@ final class BodyProfile {
         facePhotoID: UUID? = nil,
         braSize: BraSize? = nil,
         heightCm: Double,
+        weightKg: Double? = nil,
         shouldersCm: Double,
         chestCm: Double,
         waistCm: Double,
@@ -50,6 +52,7 @@ final class BodyProfile {
         self.facePhotoID = facePhotoID
         self.braSize = braSize
         self.heightCm = heightCm
+        self.weightKg = weightKg
         self.shouldersCm = shouldersCm
         self.chestCm = chestCm
         self.waistCm = waistCm
@@ -67,6 +70,7 @@ extension BodyProfile {
             bodyType: bodyType,
             braSize: bodyType == .fem ? BraSize(band: 34, cup: "C", system: region == .us ? .us : .uk) : nil,
             heightCm: 178,
+            weightKg: 72,
             shouldersCm: 46,
             chestCm: 98,
             waistCm: 82,

@@ -1,7 +1,10 @@
 nonisolated enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
     case region
+    case units
     case bodyType
+    case height
+    case weight
     case measurements
     case facePhoto
     case avatarPreview
@@ -12,7 +15,10 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Identifiable {
         switch self {
         case .welcome: "Welcome"
         case .region: "Where are you?"
+        case .units: "Units"
         case .bodyType: "Body type"
+        case .height: "Height"
+        case .weight: "Weight"
         case .measurements: "Measurements"
         case .facePhoto: "Face photo"
         case .avatarPreview: "Your avatar"
