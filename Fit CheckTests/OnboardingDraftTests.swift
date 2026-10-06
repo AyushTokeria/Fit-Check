@@ -11,22 +11,24 @@ struct OnboardingDraftTests {
         #expect(draft.canAdvance(from: .region))
     }
 
-    @Test func bodyTypeStepNeedsABodyType() {
+    @Test func avatarChoiceNeedsABodyType() {
         let draft = OnboardingDraft()
-        #expect(!draft.canAdvance(from: .bodyType))
+        #expect(!draft.canAdvance(from: .avatarChoice))
         draft.bodyType = .fem
-        #expect(draft.canAdvance(from: .bodyType))
+        #expect(draft.canAdvance(from: .avatarChoice))
     }
 
     @Test func answeringOneStepDoesNotUnlockTheOther() {
         let draft = OnboardingDraft()
         draft.region = .uk
-        #expect(!draft.canAdvance(from: .bodyType))
+        #expect(!draft.canAdvance(from: .avatarChoice))
     }
 
     @Test func stepsWithoutRequiredAnswersAlwaysAdvance() {
         let draft = OnboardingDraft()
         #expect(draft.canAdvance(from: .welcome))
+        #expect(draft.canAdvance(from: .tagline))
+        #expect(draft.canAdvance(from: .personalise))
         #expect(draft.canAdvance(from: .facePhoto))
         #expect(draft.canAdvance(from: .avatarPreview))
     }

@@ -1,8 +1,10 @@
 nonisolated enum OnboardingStep: Int, CaseIterable, Identifiable {
     case welcome
+    case tagline
+    case avatarChoice
+    case personalise
     case region
     case units
-    case bodyType
     case height
     case weight
     case measurements
@@ -10,14 +12,22 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Identifiable {
     case facePhoto
     case avatarPreview
 
+    enum Navigation {
+        case tapAnywhere
+        case selection
+        case buttons
+    }
+
     var id: Self { self }
 
     var title: String {
         switch self {
         case .welcome: "Welcome"
+        case .tagline: "Tagline"
+        case .avatarChoice: "Choose your avatar"
+        case .personalise: "Make it personal"
         case .region: "Where are you?"
         case .units: "Units"
-        case .bodyType: "Body type"
         case .height: "Height"
         case .weight: "Weight"
         case .measurements: "Measurements"
@@ -25,6 +35,20 @@ nonisolated enum OnboardingStep: Int, CaseIterable, Identifiable {
         case .facePhoto: "Face photo"
         case .avatarPreview: "Your avatar"
         }
+    }
+
+    var navigation: Navigation {
+        switch self {
+        case .welcome, .tagline, .personalise: .tapAnywhere
+        case .avatarChoice: .selection
+        default: .buttons
+        }
+    }
+
+    var progress: Double? {
+        let first = Self.region.rawValue
+        guard rawValue >= first else { return nil }
+        return Double(rawValue - first + 1) / Double(Self.allCases.count - first)
     }
 
     var next: OnboardingStep? {

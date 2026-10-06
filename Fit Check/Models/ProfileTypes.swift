@@ -27,8 +27,8 @@ enum BodyType: String, Codable, CaseIterable, Identifiable {
 
     var displayName: String {
         switch self {
-        case .masc: "Masculine"
-        case .fem: "Feminine"
+        case .masc: "Man"
+        case .fem: "Woman"
         }
     }
 }

@@ -68,9 +68,9 @@ final class OnboardingDraft {
     func canAdvance(from step: OnboardingStep) -> Bool {
         switch step {
         case .region: region != nil
-        case .bodyType: bodyType != nil
+        case .avatarChoice: bodyType != nil
         case .measurements: measurementsComplete
-        case .welcome, .units, .height, .weight, .fitPreference, .facePhoto, .avatarPreview: true
+        case .welcome, .tagline, .personalise, .units, .height, .weight, .fitPreference, .facePhoto, .avatarPreview: true
         }
     }
 

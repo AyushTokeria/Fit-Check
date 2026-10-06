@@ -3,47 +3,53 @@ import SwiftUI
 
 struct OnboardingView: View {
     @Environment(\.modelContext) private var modelContext
-    @State private var step = OnboardingStep.welcome
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var step: OnboardingStep
     @State private var draft = OnboardingDraft()
+    @State private var goingBack = false
+
+    init(initialStep: OnboardingStep = .welcome) {
+        _step = State(initialValue: initialStep)
+    }
 
     var body: some View {
-        NavigationStack {
-            VStack(spacing: 24) {
-                ProgressView(
-                    value: Double(step.rawValue + 1),
-                    total: Double(OnboardingStep.allCases.count)
-                )
+        VStack(spacing: 24) {
+            ProgressView(value: step.progress ?? 0)
+                .opacity(step.progress == nil ? 0 : 1)
+                .animation(.easeInOut, value: step.progress == nil)
+            ZStack {
                 content
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                HStack {
-                    if let previous = step.previous {
-                        Button("Back") { step = previous }
-                            .buttonStyle(.bordered)
-                    }
-                    if step.isSkippable {
-                        Button("Skip", action: skip)
-                            .buttonStyle(.bordered)
-                    }
-                    Spacer()
-                    Button(step.isLast ? "Finish" : "Next", action: advance)
-                        .buttonStyle(.borderedProminent)
-                        .disabled(!draft.canAdvance(from: step))
-                }
+                    .id(step)
+                    .transition(pageTransition)
             }
-            .padding()
-            .navigationBarTitleDisplayMode(.inline)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .clipped()
+            bottomBar
+        }
+        .padding()
+        .contentShape(Rectangle())
+        .onTapGesture {
+            if step.navigation == .tapAnywhere {
+                advance()
+            }
         }
     }
 
     @ViewBuilder
     private var content: some View {
         switch step {
+        case .welcome:
+            WelcomeStepView()
+        case .tagline:
+            TaglineStepView()
+        case .avatarChoice:
+            AvatarChoiceStepView(draft: draft, onChosen: advance)
+        case .personalise:
+            PersonaliseStepView()
         case .region:
             RegionStepView(draft: draft)
         case .units:
             UnitsStepView(draft: draft)
-        case .bodyType:
-            BodyTypeStepView(draft: draft)
         case .height:
             HeightStepView(draft: draft)
         case .weight:
@@ -52,15 +58,65 @@ struct OnboardingView: View {
             MeasurementsStepView(draft: draft)
         case .fitPreference:
             FitPreferenceStepView(draft: draft)
-        case .welcome, .facePhoto, .avatarPreview:
+        case .facePhoto, .avatarPreview:
             Text(step.title)
                 .font(.largeTitle.bold())
         }
     }
 
+    private var bottomBar: some View {
+        HStack {
+            if let previous = step.previous {
+                Button {
+                    go(to: previous, backwards: true)
+                } label: {
+                    Label("Back", systemImage: "chevron.left")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .opacity(0.6)
+            }
+            Spacer()
+            if step.navigation == .tapAnywhere {
+                Button("Continue", action: advance)
+                    .opacity(0)
+                    .allowsHitTesting(false)
+            }
+            if step.navigation == .buttons {
+                if step.isSkippable {
+                    Button("Skip", action: skip)
+                        .buttonStyle(.bordered)
+                }
+                Button(step.isLast ? "Finish" : "Next", action: advance)
+                    .buttonStyle(.borderedProminent)
+                    .disabled(!draft.canAdvance(from: step))
+            }
+        }
+        .frame(minHeight: 44)
+    }
+
+    private var pageTransition: AnyTransition {
+        if reduceMotion {
+            return .opacity
+        }
+        return .asymmetric(
+            insertion: .move(edge: goingBack ? .leading : .trailing),
+            removal: .move(edge: goingBack ? .trailing : .leading)
+        )
+    }
+
+    private func go(to target: OnboardingStep, backwards: Bool) {
+        goingBack = backwards
+        Task {
+            withAnimation(.easeInOut(duration: 0.45)) {
+                step = target
+            }
+        }
+    }
+
     private func advance() {
         if let next = step.next {
-            step = next
+            go(to: next, backwards: false)
         } else {
             finish()
         }
@@ -70,7 +126,7 @@ struct OnboardingView: View {
         if step.skipFinishesOnboarding {
             finish(skippingMeasurements: true)
         } else if let next = step.next {
-            step = next
+            go(to: next, backwards: false)
         }
     }
 
@@ -81,6 +137,14 @@ struct OnboardingView: View {
     }
 }
 
-#Preview(traits: .sampleData) {
+#Preview("Welcome", traits: .sampleData) {
     OnboardingView()
+}
+
+#Preview("Avatar choice", traits: .sampleData) {
+    OnboardingView(initialStep: .avatarChoice)
+}
+
+#Preview("Region", traits: .sampleData) {
+    OnboardingView(initialStep: .region)
 }
