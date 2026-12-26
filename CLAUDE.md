@@ -2,11 +2,11 @@
 
 ## Purpose
 
-Fit Check is an iOS app that turns a user's real wardrobe into outfits worn by a body-accurate avatar built from their measurements. v1 (wardrobe, 2D avatar, outfit builder) is fully on-device and launches in the UK and US. A shopping layer that knows the user's size comes later.
+Fit Check is a wardrobe app: the user dresses an avatar to preview outfits before wearing them. Long term goal: connect to clothing stores so users can preview items on their avatar before shopping and choose the right size and style.
 
-The product scope, data model, architecture and milestone build order live in [docs/PLAN.md](docs/PLAN.md). Read it before starting a milestone.
+Avatar design decision: the avatar is generic. Only height is adjustable; proportions are constant. Do not add body-shape or physique customisation. This keeps rendering simple and the app non-judgmental.
 
-[docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) records what has actually been built: the codebase map, decisions, gotchas and a per-milestone log. **Claude must update it as part of every change** (new files go in the codebase map, decisions and surprises in their sections, and a milestone log entry when a milestone is finished) before considering a task finished.
+<!-- TODO: fill in — what is Fit Check? Who is it for? What problem does it solve? -->
 
 ## Project structure
 
