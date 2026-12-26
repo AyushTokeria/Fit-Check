@@ -40,3 +40,7 @@ fastlane/test_output
 
 # macOS
 .DS_Store
+
+# Python
+__pycache__/
+.venv/

@@ -8,19 +8,30 @@ Avatar design decision: the avatar is generic. Only height is adjustable; propor
 
 <!-- TODO: fill in — what is Fit Check? Who is it for? What problem does it solve? -->
 
+The avatar is 3D (RealityKit). Never hand-edit the USDZ files; change `Tools/avatar` and rebuild them.
+
+## Working agreements
+
+- Read `PROGRESS.md` at the start of a session, and update it with every change.
+- Keep `README.md` current with every change, including its status line.
+- Commit to the `remote-branch` branch. Do not add `Claude-Session` or `Co-Authored-By` lines to commits, or session links to pull requests.
+
 ## Project structure
 
 ```
 Fit Check/                     # App target source (folder-referenced — new files here are
   Assets.xcassets/             # picked up by Xcode automatically, no project.pbxproj edits needed)
+  Avatar/                      # avatar view, pose, height, and generated USDZ models
   ContentView.swift
   Fit_CheckApp.swift           # @main App entry point
 Fit CheckTests/                # Unit test target (Swift Testing), hosted in the app
-  Fit_CheckTests.swift
+  AvatarTests.swift
 Fit Check.xcodeproj/
   project.pbxproj
   xcshareddata/xcschemes/Fit Check.xcscheme   # shared scheme, committed to git
+Tools/avatar/                  # Python generator for the USDZ models (not part of the app target)
 README.md
+PROGRESS.md                    # session log
 CLAUDE.md
 ```
 
