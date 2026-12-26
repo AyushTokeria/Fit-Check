@@ -15,7 +15,7 @@ VIEWS = {  # yaw degrees, target height, width of frame in metres, aspect
     "front": (0, 0.88, 1.95, 0.62), "three": (32, 0.88, 1.95, 0.62), "side": (90, 0.88, 1.95, 0.62),
     "back": (180, 0.88, 1.95, 0.62), "face": (12, 1.56, 0.46, 1.0), "faceside": (70, 1.56, 0.46, 1.0),
     "feet": (35, 0.12, 0.50, 1.3), "torso": (20, 1.10, 0.85, 1.0), "hand": (60, 0.80, 0.5, 1.0)}
-# Must match AvatarPose.standing in the app: euler degrees (x, y, z) for each left/right pair, mirrored on the right.
+# Must match FigurePose.standing in the app: euler degrees (x, y, z) for each left/right pair, mirrored on the right.
 STANDING = {"UpperArm": (4, 0, -22), "Forearm": (-14, 0, -4), "Hand": (-4, 0, 3), "Thigh": (0, 6, 1.5), "Foot": (0, 4, -1.5)}
 WALK = {"leftThigh": (-28, 0, 0), "leftShin": (12, 0, 0), "rightThigh": (22, 0, 0), "rightShin": (32, 0, 0),
         "leftUpperArm": (24, 0, -22), "rightUpperArm": (-26, 0, 22), "leftForearm": (-22, 0, 0), "rightForearm": (-34, 0, 0)}

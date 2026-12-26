@@ -4,18 +4,20 @@ import Testing
 @testable import Fit_Check
 
 @MainActor
-struct AvatarTests {
+struct AvatarFigureTests {
     @Test func referenceHeightIsUnscaled() {
-        #expect(AvatarHeight(metres: AvatarHeight.reference).scale == 1)
+        #expect(AvatarHeight.scale(cm: AvatarHeight.referenceCm) == 1)
+        #expect(AvatarHeight.scale(cm: .nan) == 1)
     }
 
-    @Test(arguments: [(0.5, 1.20), (1.55, 1.55), (3.0, 2.10), (Double.nan, 1.70)])
-    func heightStaysInRange(input: Double, expected: Double) {
-        #expect(AvatarHeight(metres: input).metres == expected)
+    @Test func heightStaysInTheAppsRange() {
+        #expect(AvatarHeight.scale(cm: 10) == AvatarHeight.scale(cm: AvatarHeight.rangeCm.lowerBound))
+        #expect(AvatarHeight.scale(cm: 900) == AvatarHeight.scale(cm: AvatarHeight.rangeCm.upperBound))
+        #expect(AvatarHeight.scale(cm: 160) < AvatarHeight.scale(cm: 180))
     }
 
     @Test func standingPoseIsMirrored() {
-        let pose = AvatarPose.standing()
+        let pose = FigurePose.standing
         let left = pose.rotation(for: "leftUpperArm").vector
         let right = pose.rotation(for: "rightUpperArm").vector
         #expect(abs(left.x - right.x) < 0.0001)
@@ -26,7 +28,7 @@ struct AvatarTests {
     @Test(arguments: AvatarPiece.allCases)
     func everyPieceHasTheFullSkeleton(piece: AvatarPiece) async throws {
         let figure = try await AvatarFigure(pieces: [piece])
-        let posed = Set(AvatarPose.standing().rotations.keys)
+        let posed = Set(FigurePose.standing.rotations.keys)
         for joints in figure.jointNames {
             #expect(joints.count == 17)
             #expect(posed.isSubset(of: joints))
@@ -35,7 +37,7 @@ struct AvatarTests {
 
     @Test func heightKeepsProportions() async throws {
         let figure = try await AvatarFigure()
-        figure.apply(AvatarHeight(metres: 2.04))
+        figure.setHeight(cm: 204)
         let scale = figure.root.scale
         #expect(abs(scale.y - 1.2) < 0.0001)
         #expect(scale.x == scale.y && scale.y == scale.z)

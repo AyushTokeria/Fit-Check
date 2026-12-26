@@ -1,143 +1,141 @@
-import RealityKit
-import simd
 import SwiftUI
 
-/// Shows the avatar on a stand. Drag to turn it, pinch to zoom.
 struct AvatarView: View {
-    let height: AvatarHeight
+    enum Style {
+        case full
+        case neutral
+    }
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var figure: AvatarFigure?
-    @State private var loadFailed = false
-    @State private var turn: Float = 0.35
-    @State private var turnAtDragStart: Float?
-    @State private var zoom: Float = 1
-    @State private var zoomAtPinchStart: Float?
+    let appearance: AvatarAppearance
+    var style = Style.full
+    var pose = AvatarPose.standing
+    var facePhoto: Image?
+
+    static let aspectRatio: CGFloat = 0.42
 
     var body: some View {
-        Group {
-            if let figure {
-                AvatarStage(figure: figure, height: height, turn: turn, zoom: zoom, isAnimated: !reduceMotion)
-                    .gesture(drag)
-                    .simultaneousGesture(pinch)
-            } else if loadFailed {
-                ContentUnavailableView("Couldn't load your avatar", systemImage: "figure.stand")
-            } else {
-                ProgressView()
-            }
+        GeometryReader { geometry in
+            figure(AvatarLayout(size: geometry.size, bodyType: appearance.bodyType))
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(loadFailed ? "Couldn't load your avatar" : "Avatar, \(height.formatted) tall")
-        .task {
-            guard figure == nil else { return }
-            do {
-                figure = try await AvatarFigure()
-            } catch is CancellationError {
-                return
-            } catch {
-                loadFailed = true
-            }
-        }
+        .aspectRatio(Self.aspectRatio, contentMode: .fit)
     }
 
-    private var drag: some Gesture {
-        DragGesture()
-            .onChanged { value in
-                let start = turnAtDragStart ?? turn
-                turnAtDragStart = start
-                turn = start + Float(value.translation.width) * 0.01
-            }
-            .onEnded { _ in turnAtDragStart = nil }
+    private var skin: Color {
+        style == .neutral ? Color(hex: 0xC4C7CC) : Color(hex: appearance.skinTone.hex)
     }
 
-    private var pinch: some Gesture {
-        MagnifyGesture()
-            .onChanged { value in
-                let start = zoomAtPinchStart ?? zoom
-                zoomAtPinchStart = start
-                zoom = min(max(start * Float(value.magnification), 1), 4)
-            }
-            .onEnded { _ in zoomAtPinchStart = nil }
+    private var top: Color {
+        style == .neutral ? Color(hex: 0x9DA1A8) : Color(hex: 0x8A8F98)
     }
-}
 
-private struct AvatarStage: View {
-    let figure: AvatarFigure
-    let height: AvatarHeight
-    let turn: Float
-    let zoom: Float
-    let isAnimated: Bool
+    private var trousers: Color {
+        style == .neutral ? Color(hex: 0x6E727A) : Color(hex: 0x3A4252)
+    }
 
-    @State private var turntable = Entity()
-    @State private var camera = PerspectiveCamera()
-    @State private var animation = AnimationClock()
+    private var shoes: Color {
+        style == .neutral ? Color(hex: 0x555960) : Color(hex: 0x2B2B2B)
+    }
 
-    private static let fieldOfView: Float = 28
-    private static let fullBodyDistance: Float = 4.9
-
-    var body: some View {
-        RealityView { content in
-            content.camera = .virtual
-
-            let stand = ModelEntity(
-                mesh: .generateCylinder(height: 0.03, radius: 0.42),
-                materials: [SimpleMaterial(color: .lightGray, roughness: 0.9, isMetallic: false)]
+    private func figure(_ layout: AvatarLayout) -> some View {
+        ZStack(alignment: .topLeading) {
+            leg(layout, side: -1)
+            leg(layout, side: 1)
+            pelvis(layout)
+            neck(layout)
+            tee(layout)
+            arm(layout, side: -1)
+            arm(layout, side: 1)
+            AvatarHead(
+                layout: layout,
+                appearance: appearance,
+                neutral: style == .neutral,
+                skin: skin,
+                facePhoto: facePhoto
             )
-            stand.position.y = -0.015
+        }
+        .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
+        .offset(y: -pose.bob * layout.size.height * 0.006)
+    }
 
-            turntable.addChild(figure.root)
-            content.add(stand)
-            content.add(turntable)
-            content.add(Self.light(intensity: 2600, from: [-1.6, 2.8, 2.6], castsShadow: true))
-            content.add(Self.light(intensity: 900, from: [2.4, 1.6, 2.0], castsShadow: false))
-            content.add(Self.light(intensity: 1200, from: [0.8, 2.4, -2.8], castsShadow: false))
+    private func leg(_ layout: AvatarLayout, side: CGFloat) -> some View {
+        ZStack(alignment: .bottom) {
+            LegShape()
+                .fill(trousers)
+                .overlay { LegShape().stroke(trousers, style: StrokeStyle(lineWidth: 5, lineJoin: .round)) }
+            RoundedRectangle(cornerRadius: layout.legWidth * 0.25)
+                .fill(shoes)
+                .frame(width: layout.legWidth * 0.95, height: layout.legLength * 0.05)
+        }
+        .frame(width: layout.legWidth, height: layout.legLength)
+        .rotationEffect(.degrees(side * pose.legSwing), anchor: .top)
+        .position(x: layout.centerX + side * layout.legJointX, y: layout.hipY + layout.legLength / 2)
+    }
 
-            camera.camera.fieldOfViewInDegrees = Self.fieldOfView
-            content.add(camera)
+    private func pelvis(_ layout: AvatarLayout) -> some View {
+        BodyBand(layout: layout, top: layout.hemY - 2, bottom: layout.hipY + layout.size.height * 0.045)
+            .fill(trousers)
+    }
 
-            _ = content.subscribe(to: SceneEvents.Update.self) { event in
-                guard animation.isRunning else { return }
-                animation.time += event.deltaTime
-                figure.apply(.standing(at: animation.time))
+    private func neck(_ layout: AvatarLayout) -> some View {
+        Rectangle()
+            .fill(skin)
+            .frame(width: layout.neckWidth, height: layout.shoulderY - layout.neckTop + 6)
+            .position(x: layout.centerX, y: (layout.neckTop + layout.shoulderY + 6) / 2)
+    }
+
+    private func tee(_ layout: AvatarLayout) -> some View {
+        BodyBand(layout: layout, top: layout.shoulderY - 2, bottom: layout.hemY)
+            .fill(top)
+            .overlay {
+                BodyBand(layout: layout, top: layout.shoulderY - 2, bottom: layout.hemY)
+                    .stroke(top, style: StrokeStyle(lineWidth: 6, lineJoin: .round))
             }
-            refresh()
-        } update: { _ in
-            refresh()
-        }
     }
 
-    private func refresh() {
-        figure.apply(height)
-        turntable.orientation = simd_quatf(angle: turn, axis: [0, 1, 0])
-        animation.isRunning = isAnimated
-
-        // Zooming in drifts from the middle of the tallest avatar up to this avatar's face.
-        let closeness = (zoom - 1) / 3
-        let face = Float(height.metres) * 0.9
-        let target: SIMD3<Float> = [0, 1.05 + (face - 1.05) * closeness, 0]
-        let position = target + [0, 0.25 * (1 - closeness), Self.fullBodyDistance / zoom]
-        camera.look(at: target, from: position, relativeTo: nil)
-    }
-
-    private static func light(intensity: Float, from position: SIMD3<Float>, castsShadow: Bool) -> DirectionalLight {
-        let light = DirectionalLight()
-        light.light.intensity = intensity
-        light.look(at: [0, 0.9, 0], from: position, relativeTo: nil)
-        if castsShadow {
-            light.shadow = DirectionalLightComponent.Shadow(maximumDistance: 8, depthBias: 2)
+    private func arm(_ layout: AvatarLayout, side: CGFloat) -> some View {
+        let angle = -side * AvatarPose.restingArmDegrees + side * pose.armSwing
+        return ZStack(alignment: .top) {
+            Capsule().fill(skin)
+            RoundedRectangle(cornerRadius: layout.armWidth * 0.45)
+                .fill(top)
+                .frame(width: layout.armWidth * 1.12, height: layout.armLength * 0.36)
         }
-        return light
+        .frame(width: layout.armWidth, height: layout.armLength)
+        .rotationEffect(.degrees(angle), anchor: .top)
+        .position(x: layout.centerX + side * layout.armJointX, y: layout.armJointY + layout.armLength / 2)
     }
 }
 
-/// Held by reference so advancing it each frame doesn't redraw the SwiftUI view.
-@MainActor
-private final class AnimationClock {
-    var time: TimeInterval = 0
-    var isRunning = true
+struct LegShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var path = Path()
+        let inset = rect.width * 0.14
+        path.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - inset, y: rect.maxY))
+        path.addLine(to: CGPoint(x: rect.minX + inset, y: rect.maxY))
+        path.closeSubpath()
+        return path
+    }
 }
 
-#Preview {
-    AvatarView(height: AvatarHeight(metres: AvatarHeight.reference))
+struct BodyBand: Shape {
+    let layout: AvatarLayout
+    let top: CGFloat
+    let bottom: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let steps = 12
+        let ys = (0...steps).map { top + (bottom - top) * CGFloat($0) / CGFloat(steps) }
+        var path = Path()
+        path.move(to: CGPoint(x: layout.centerX - layout.halfWidth(at: ys[0]), y: ys[0]))
+        for y in ys {
+            path.addLine(to: CGPoint(x: layout.centerX + layout.halfWidth(at: y), y: y))
+        }
+        for y in ys.reversed() {
+            path.addLine(to: CGPoint(x: layout.centerX - layout.halfWidth(at: y), y: y))
+        }
+        path.closeSubpath()
+        return path
+    }
 }

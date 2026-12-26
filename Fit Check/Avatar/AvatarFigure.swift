@@ -31,18 +31,18 @@ final class AvatarFigure {
             }
             root.addChild(entity)
         }
-        apply(.standing())
+        apply(.standing)
     }
 
     var jointNames: [[String]] {
         parts.map(\.joints)
     }
 
-    func apply(_ height: AvatarHeight) {
-        root.scale = SIMD3(repeating: height.scale)
+    func setHeight(cm: Double) {
+        root.scale = SIMD3(repeating: AvatarHeight.scale(cm: cm))
     }
 
-    func apply(_ pose: AvatarPose) {
+    func apply(_ pose: FigurePose) {
         for part in parts {
             part.model.jointTransforms = zip(part.joints, part.restTransforms).map { joint, rest in
                 var transform = rest

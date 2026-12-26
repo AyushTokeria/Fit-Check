@@ -1,24 +1,11 @@
-import Foundation
-
-nonisolated struct AvatarHeight: Equatable, Sendable {
-    static let range: ClosedRange<Double> = 1.20...2.10
-    static let reference = 1.70
-
-    let metres: Double
-
-    init(metres: Double) {
-        self.metres = metres.isFinite
-            ? min(max(metres, Self.range.lowerBound), Self.range.upperBound)
-            : Self.reference
-    }
+/// The only thing about the 3D avatar that varies between users.
+nonisolated enum AvatarHeight {
+    static let referenceCm = 170.0
+    static let rangeCm = MeasurementKind.height.validRangeCm
 
     /// One factor for every axis, so proportions never change.
-    var scale: Float {
-        Float(metres / Self.reference)
-    }
-
-    var formatted: String {
-        Measurement(value: metres, unit: UnitLength.meters)
-            .formatted(.measurement(width: .abbreviated, usage: .personHeight))
+    static func scale(cm: Double) -> Float {
+        guard cm.isFinite else { return 1 }
+        return Float(min(max(cm, rangeCm.lowerBound), rangeCm.upperBound) / referenceCm)
     }
 }

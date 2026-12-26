@@ -41,6 +41,10 @@ fastlane/test_output
 # macOS
 .DS_Store
 
+# Anny tooling environment and cache
+tools/anny/.venv/
+tools/anny/.cache/
+
 # Python
 __pycache__/
 .venv/
