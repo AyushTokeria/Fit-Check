@@ -10,6 +10,8 @@ The avatar is generic. Only its height changes, to match the user, and its propo
 
 **Status:** early scaffolding. The project, scheme and test target are set up, but the app is still the Xcode template ("Hello, world!").
 
+**Status:** early scaffolding. The project, scheme and test target are set up, but the app is still the Xcode template ("Hello, world!").
+
 ## Requirements
 
 - Xcode 27 (or later)
