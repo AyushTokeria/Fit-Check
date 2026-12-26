@@ -2,6 +2,10 @@
 
 ## Purpose
 
+Fit Check is a wardrobe app: the user dresses an avatar to preview outfits before wearing them. Long term goal: connect to clothing stores so users can preview items on their avatar before shopping and choose the right size and style.
+
+Avatar design decision: the avatar is generic. Only height is adjustable; proportions are constant. Do not add body-shape or physique customisation. This keeps rendering simple and the app non-judgmental.
+
 <!-- TODO: fill in — what is Fit Check? Who is it for? What problem does it solve? -->
 
 ## Project structure

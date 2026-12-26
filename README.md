@@ -1,6 +1,12 @@
 # Fit Check
 
-<!-- TODO: one or two sentences describing what this app does. -->
+Fit Check is a wardrobe app. Dress your avatar to see how outfits look before you wear them.
+
+Long term, it will connect to clothing stores so you can see how items look on your avatar before buying, and pick the right size and style.
+
+## Avatar design
+
+The avatar is generic. Only its height changes, to match the user, and its proportions stay constant. This keeps the avatar simple and cheap to render, so the app runs easily, and it avoids judging or labelling anyone's body.
 
 **Status:** early scaffolding. The project, scheme and test target are set up, but the app is still the Xcode template ("Hello, world!").
 
