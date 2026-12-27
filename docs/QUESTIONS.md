@@ -55,3 +55,12 @@ All 25 were asked and answered on 2026-10-06 after the overnight build. The "Wha
 | 28 | Hair, eyes, eyebrows, facial hair and glasses are not part of Anny. Where should they come from? | A short sourcing step for CC0 assets that fit Anny's mesh (MakeHuman publishes some, each with its own licence), falling back to simple modelled pieces. | Face on 3D | Open |
 | 29 | How should wardrobe photos appear on a 3D body: decals projected onto the body, a 2D overlay on a snapshot of the 3D pose, or real 3D garments later? | Decide before the outfit builder (M7). A 2D overlay on a snapshot is the simplest start; real 3D garments are the biggest job. | Outfit builder | Open |
 | 30 | Is an app asset of roughly 10 to 25 MB for the body model acceptable? | Yes, within App Store limits, and it can be measured after the export step. | App size | Open |
+
+Questions 26 to 28 and 30 no longer apply: Anny is not being used (2026-12-26). Question 29 is still open, though modelled 3D garments now work on the avatar.
+
+## New questions from the height-only avatar
+
+| # | Question | What I assumed | Where it shows up | Status |
+|---|---|---|---|---|
+| 31 | "Generic, only changing in height" removes body shape. Does it also remove the skin tone, face customiser and selfie? | Nothing removed. Those pages still work on the 2D placeholder, but the 3D avatar on Home ignores them for now. | Home, onboarding, Settings | Open |
+| 32 | Should the masculine and feminine base avatars become the one generic avatar? | Kept in onboarding for now; Home shows one avatar for everyone. | Avatar choice page | Open |

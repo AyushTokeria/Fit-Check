@@ -1,5 +1,7 @@
 # Anny spike: findings
 
+> **Not being used.** On 2026-12-26 the avatar became generic and height-only, so we model our own. Kept for reference.
+
 Research for building Fit Check's real 3D avatar on **Anny**, NAVER LABS Europe's open human body model. This was done on 2026-10-06. No app code was kept; the throwaway rendering test was deleted. The research script is [tools/anny/inspect_model.py](../tools/anny/inspect_model.py), and the setup rules are in [tools/anny/README.md](../tools/anny/README.md).
 
 **Verdict: go, with conditions** (see the end).

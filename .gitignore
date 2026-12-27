@@ -44,3 +44,7 @@ fastlane/test_output
 # Anny tooling environment and cache
 tools/anny/.venv/
 tools/anny/.cache/
+
+# Python
+__pycache__/
+.venv/

@@ -6,13 +6,8 @@ struct HomeView: View {
     let showSettings: () -> Void
 
     var body: some View {
-        if let profile = profiles.first, profile.hasBodyMeasurements {
-            GeometryReader { geometry in
-                ProfileAvatarView(profile: profile)
-                    .frame(height: geometry.size.height * 0.62)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .accessibilityLabel("Your avatar")
-            }
+        if let profile = profiles.first {
+            AvatarFigureView(heightCm: profile.heightCm)
         } else {
             ContentUnavailableView {
                 Label("No avatar yet", systemImage: "figure.stand")
